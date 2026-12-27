@@ -4,7 +4,7 @@ Aplikasi Android native untuk simulasi lokasi GPS (**Mock Location / Fake GPS**)
 
 ## Status Proyek
 
-- **Rilis Publik Terbaru**: `v1.0.0` (`versionCode = 10000`) — [Unduh APK di GitHub Releases](https://github.com/m28aditya2899/MyMock/releases/latest)
+- **Rilis Publik Terbaru**: `v1.0.1` (`versionCode = 10001`) — [Unduh APK di GitHub Releases](https://github.com/m28aditya2899/MyMock/releases/latest)
 - **Application ID**: `com.mymock.app`
 - **Minimum Android**: Android 8.0 (API 26) — Target Android 15 (API 35)
 - **Stack**: Native Android — Kotlin, Jetpack Compose, Material 3, Hilt, Room, MapLibre Vector SDK + OpenFreeMap (2D/3D) + Nominatim, Foreground Service
