@@ -13,6 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -134,7 +135,8 @@ fun MapScreen(
             onSelectResult = onSelectSearchResult,
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .displayCutoutPadding()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
         )
 
         LocationControlCard(

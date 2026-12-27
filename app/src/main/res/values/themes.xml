@@ -2,6 +2,7 @@
 <resources>
     <style name="Theme.MyMock" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">#0E131B</item>
+        <item name="android:windowFullscreen">true</item>
         <item name="android:statusBarColor">#0E131B</item>
         <item name="android:navigationBarColor">#151C26</item>
     </style>

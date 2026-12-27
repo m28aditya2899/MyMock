@@ -4,13 +4,21 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bookmark
@@ -71,6 +79,7 @@ fun MyMockRoot(
     val historyFilter by viewModel.historyFilter.collectAsStateWithLifecycle()
 
     var currentTab by remember { mutableStateOf(MyMockTab.MAP) }
+    var lastOverlayTab by remember { mutableStateOf(MyMockTab.PINNED) }
     var showSavePinDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -113,6 +122,7 @@ fun MyMockRoot(
 
     Scaffold(
         containerColor = MyMockPalette.SlateBg,
+        contentWindowInsets = WindowInsets.navigationBars,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
             Column {
@@ -123,7 +133,12 @@ fun MyMockRoot(
                     MyMockTab.entries.forEach { tab ->
                         NavigationBarItem(
                             selected = currentTab == tab,
-                            onClick = { currentTab = tab },
+                            onClick = {
+                                if (tab != MyMockTab.MAP) {
+                                    lastOverlayTab = tab
+                                }
+                                currentTab = tab
+                            },
                             icon = { Icon(tab.icon, contentDescription = tab.label) },
                             label = { Text(tab.label) },
                             colors = NavigationBarItemDefaults.colors(
@@ -159,63 +174,85 @@ fun MyMockRoot(
                 modifier = Modifier.fillMaxSize()
             )
 
+            // Satu kontainer gelap solid untuk tab non-peta sehingga saat pindah Tersimpan <-> Riwayat
+            // latar peta di belakang tidak pernah terlihat tembus sekilas.
             AnimatedVisibility(
-                visible = currentTab == MyMockTab.PINNED,
-                enter = fadeIn(tween(180)),
-                exit = fadeOut(tween(180))
+                visible = currentTab != MyMockTab.MAP,
+                enter = fadeIn(tween(220, easing = FastOutSlowInEasing)),
+                exit = fadeOut(tween(200, easing = FastOutSlowInEasing)),
+                modifier = Modifier.fillMaxSize()
             ) {
-                PinnedScreen(
-                    locations = savedLocations,
-                    filterQuery = pinnedFilter,
-                    onFilterChange = viewModel::onPinnedFilterChange,
-                    onActivateLocation = { saved ->
-                        currentTab = MyMockTab.MAP
-                        viewModel.startMock(
-                            latitude = saved.latitude,
-                            longitude = saved.longitude,
-                            label = saved.name,
-                            address = saved.address,
-                            savedLocationId = saved.id
-                        )
-                    },
-                    onTogglePin = viewModel::togglePin,
-                    onRename = viewModel::renamePin,
-                    onDelete = viewModel::deleteSaved,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MyMockPalette.SlateBg)
+                ) {
+                    AnimatedContent(
+                        targetState = lastOverlayTab,
+                        transitionSpec = {
+                            val toRight = targetState.ordinal > initialState.ordinal
+                            val slideOffset = { fullWidth: Int ->
+                                if (toRight) fullWidth / 10 else -fullWidth / 10
+                            }
+                            (fadeIn(tween(220, easing = FastOutSlowInEasing)) +
+                                slideInHorizontally(tween(220, easing = FastOutSlowInEasing), slideOffset)) togetherWith
+                                (fadeOut(tween(160, easing = FastOutSlowInEasing)) +
+                                    slideOutHorizontally(tween(160, easing = FastOutSlowInEasing)) { -slideOffset(it) })
+                        },
+                        label = "secondaryTabTransition"
+                    ) { overlayTab ->
+                        when (overlayTab) {
+                            MyMockTab.PINNED -> PinnedScreen(
+                                locations = savedLocations,
+                                filterQuery = pinnedFilter,
+                                onFilterChange = viewModel::onPinnedFilterChange,
+                                onActivateLocation = { saved ->
+                                    currentTab = MyMockTab.MAP
+                                    viewModel.startMock(
+                                        latitude = saved.latitude,
+                                        longitude = saved.longitude,
+                                        label = saved.name,
+                                        address = saved.address,
+                                        savedLocationId = saved.id
+                                    )
+                                },
+                                onTogglePin = viewModel::togglePin,
+                                onRename = viewModel::renamePin,
+                                onDelete = viewModel::deleteSaved,
+                                modifier = Modifier.fillMaxSize()
+                            )
 
-            AnimatedVisibility(
-                visible = currentTab == MyMockTab.HISTORY,
-                enter = fadeIn(tween(180)),
-                exit = fadeOut(tween(180))
-            ) {
-                HistoryScreen(
-                    items = historyItems,
-                    filterQuery = historyFilter,
-                    onFilterChange = viewModel::onHistoryFilterChange,
-                    onActivateHistory = { history ->
-                        currentTab = MyMockTab.MAP
-                        viewModel.startMock(
-                            latitude = history.latitude,
-                            longitude = history.longitude,
-                            label = history.label,
-                            address = history.address,
-                            savedLocationId = history.savedLocationId
-                        )
-                    },
-                    onPinHistoryItem = { history ->
-                        viewModel.saveAsPin(
-                            name = history.label,
-                            address = history.address,
-                            latitude = history.latitude,
-                            longitude = history.longitude
-                        )
-                    },
-                    onDeleteItem = viewModel::deleteHistoryItem,
-                    onClearAll = viewModel::clearAllHistory,
-                    modifier = Modifier.fillMaxSize()
-                )
+                            MyMockTab.HISTORY -> HistoryScreen(
+                                items = historyItems,
+                                filterQuery = historyFilter,
+                                onFilterChange = viewModel::onHistoryFilterChange,
+                                onActivateHistory = { history ->
+                                    currentTab = MyMockTab.MAP
+                                    viewModel.startMock(
+                                        latitude = history.latitude,
+                                        longitude = history.longitude,
+                                        label = history.label,
+                                        address = history.address,
+                                        savedLocationId = history.savedLocationId
+                                    )
+                                },
+                                onPinHistoryItem = { history ->
+                                    viewModel.saveAsPin(
+                                        name = history.label,
+                                        address = history.address,
+                                        latitude = history.latitude,
+                                        longitude = history.longitude
+                                    )
+                                },
+                                onDeleteItem = viewModel::deleteHistoryItem,
+                                onClearAll = viewModel::clearAllHistory,
+                                modifier = Modifier.fillMaxSize()
+                            )
+
+                            MyMockTab.MAP -> Unit
+                        }
+                    }
+                }
             }
         }
     }
