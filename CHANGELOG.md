@@ -6,6 +6,9 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan
 
 ## [Unreleased]
 
+### Added
+- Fitur **Periksa Pembaruan (Check Update)** otomatis saat buka aplikasi dan manual lewat tab baru **Pengaturan** berbasis GitHub Releases API (`UpdateChecker`, `AppVersionComparator` + unit test, `UpdateDialog`, dan `SettingsScreen`).
+
 ### Changed
 - Pembaruan desain antarmuka ke tema **Modern Dark Slate** rendah silau (kartu ber-border halus, filter redup ringan pada peta OpenStreetMap, penanda titik presisi, dan ikon aplikasi selaras).
 - Penyempurnaan seluruh teks UI dan notifikasi menjadi **Bahasa Indonesia resmi yang ramah awam** (menggantikan istilah teknis seperti *Mock/Setup/Pin*).

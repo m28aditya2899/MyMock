@@ -89,8 +89,11 @@
   - Mendukung pencarian di riwayat, tombol cepat untuk menyematkan (*Pin*) riwayat menjadi favorit, hapus per item, dan bersihkan seluruh riwayat.
   - *Acceptance criteria*: Aktivasi mock mencatat entri riwayat tanpa duplikasi beruntun (memperbarui timestamp jika koordinat sama), dan dapat dipanggil ulang dalam 1 tap.
 - [x] **F7 — Modern Material 3 UI & Experience**:
-  - Antarmuka bersih mengikuti *Material Design 3* (dukungan Light & Dark Mode, Dynamic Color Android 12+, tipografi jelas, *haptic feedback* saat Start/Stop mock).
-  - Navigasi sederhana (Peta Utama + Bottom Sheet / Bottom Navigation untuk **Map**, **Pinned**, dan **History**).
+  - Antarmuka bersih mengikuti *Material Design 3* (tema Modern Dark Slate rendah silau, mode *immersive status bar*, Bahasa Indonesia resmi & ramah awam).
+  - Navigasi sederhana (Peta Utama, Tersimpan, Riwayat, dan Pengaturan).
+- [x] **F8 — Pemeriksaan Pembaruan Aplikasi (Check Update via GitHub Releases)**:
+  - Memeriksa versi rilis terbaru secara otomatis (diam-diam saat aplikasi dibuka) maupun manual melalui tab **Pengaturan → Periksa Pembaruan** dengan membandingkan versi SemVer terhadap GitHub Releases API (`releases/latest`).
+  - Menampilkan dialog catatan rilis + tombol **Unduh Pembaruan** (langsung ke aset `.apk` atau halaman GitHub Releases) serta penanda titik pada tab Pengaturan saat versi baru tersedia.
 
 ### Phase 2 Features (Should Have — v1.x)
 - [ ] **Quick Settings Tile**: Toggle Start/Stop mock lokasi terakhir langsung dari Quick Settings Android.

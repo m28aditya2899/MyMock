@@ -1,6 +1,8 @@
 package com.mymock.app.ui
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,6 +26,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,17 +54,21 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mymock.app.data.remote.UpdateChecker
 import com.mymock.app.ui.components.SavePinDialog
 import com.mymock.app.ui.components.SetupWizardSheet
+import com.mymock.app.ui.components.UpdateDialog
 import com.mymock.app.ui.screens.HistoryScreen
 import com.mymock.app.ui.screens.MapScreen
 import com.mymock.app.ui.screens.PinnedScreen
+import com.mymock.app.ui.screens.SettingsScreen
 import com.mymock.app.ui.theme.MyMockPalette
 
 private enum class MyMockTab(val label: String, val icon: ImageVector) {
     MAP("Peta", Icons.Rounded.Map),
     PINNED("Tersimpan", Icons.Rounded.Bookmark),
-    HISTORY("Riwayat", Icons.Rounded.History)
+    HISTORY("Riwayat", Icons.Rounded.History),
+    SETTINGS("Pengaturan", Icons.Rounded.Settings)
 }
 
 @Composable
@@ -70,6 +79,7 @@ fun MyMockRoot(
     val lifecycleOwner = LocalLifecycleOwner.current
 
     val mapState by viewModel.mapState.collectAsStateWithLifecycle()
+    val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val mockSession by viewModel.mockSession.collectAsStateWithLifecycle()
     val envStatus by viewModel.envStatus.collectAsStateWithLifecycle()
     val showSetupSheet by viewModel.showSetupSheet.collectAsStateWithLifecycle()
@@ -139,7 +149,19 @@ fun MyMockRoot(
                                 }
                                 currentTab = tab
                             },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
+                            icon = {
+                                if (tab == MyMockTab.SETTINGS && updateState.availableRelease != null) {
+                                    BadgedBox(
+                                        badge = {
+                                            Badge(containerColor = MyMockPalette.ActiveEmerald)
+                                        }
+                                    ) {
+                                        Icon(tab.icon, contentDescription = tab.label)
+                                    }
+                                } else {
+                                    Icon(tab.icon, contentDescription = tab.label)
+                                }
+                            },
                             label = { Text(tab.label) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = MyMockPalette.AccentBlue,
@@ -249,6 +271,22 @@ fun MyMockRoot(
                                 modifier = Modifier.fillMaxSize()
                             )
 
+                            MyMockTab.SETTINGS -> SettingsScreen(
+                                envStatus = envStatus,
+                                updateState = updateState,
+                                onOpenSetupWizard = viewModel::openSetupSheet,
+                                onCheckUpdateClick = { viewModel.checkForUpdate(isManual = true) },
+                                onDownloadUpdateClick = { url ->
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                },
+                                onOpenReleasesPageClick = {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse(UpdateChecker.RELEASES_PAGE_URL))
+                                    )
+                                },
+                                modifier = Modifier.fillMaxSize()
+                            )
+
                             MyMockTab.MAP -> Unit
                         }
                     }
@@ -291,6 +329,18 @@ fun MyMockRoot(
                 context.startActivity(viewModel.developerOptionsIntent())
             },
             onDismiss = viewModel::dismissSetupSheet
+        )
+    }
+
+    val pendingRelease = updateState.availableRelease
+    if (updateState.showDialog && pendingRelease != null) {
+        UpdateDialog(
+            release = pendingRelease,
+            onDownloadClick = { url ->
+                viewModel.dismissUpdateDialog()
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            },
+            onDismiss = viewModel::dismissUpdateDialog
         )
     }
 }

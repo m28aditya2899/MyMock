@@ -7,6 +7,9 @@ import androidx.lifecycle.viewModelScope
 import com.mymock.app.core.CoordinateParser
 import com.mymock.app.core.MockEnvironmentChecker
 import com.mymock.app.data.local.PreferencesStore
+import com.mymock.app.data.remote.AppReleaseInfo
+import com.mymock.app.data.remote.UpdateCheckResult
+import com.mymock.app.data.remote.UpdateChecker
 import com.mymock.app.data.repository.LocationRepository
 import com.mymock.app.domain.model.GeoPointModel
 import com.mymock.app.domain.model.MockEnvironmentStatus
@@ -55,17 +58,28 @@ data class MapUiState(
     val cameraCommand: MapCameraCommand? = null
 )
 
+data class UpdateUiState(
+    val isChecking: Boolean = false,
+    val availableRelease: AppReleaseInfo? = null,
+    val showDialog: Boolean = false,
+    val statusMessage: String? = null
+)
+
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class MainViewModel @Inject constructor(
     @ApplicationContext private val appContext: Context,
     private val repository: LocationRepository,
     private val mockStateHolder: MockStateHolder,
-    private val environmentChecker: MockEnvironmentChecker
+    private val environmentChecker: MockEnvironmentChecker,
+    private val updateChecker: UpdateChecker
 ) : ViewModel() {
 
     private val _mapState = MutableStateFlow(MapUiState())
     val mapState: StateFlow<MapUiState> = _mapState.asStateFlow()
+
+    private val _updateState = MutableStateFlow(UpdateUiState())
+    val updateState: StateFlow<UpdateUiState> = _updateState.asStateFlow()
 
     val mockSession: StateFlow<MockSessionState> = mockStateHolder.state
 
@@ -109,6 +123,54 @@ class MainViewModel @Inject constructor(
             }
             resolveAddressDebounced(saved.latitude, saved.longitude, delayMs = 200)
         }
+        // Cek pembaruan secara diam-diam saat aplikasi dibuka
+        checkForUpdate(isManual = false)
+    }
+
+    fun checkForUpdate(isManual: Boolean) {
+        if (_updateState.value.isChecking) return
+        viewModelScope.launch {
+            _updateState.update { it.copy(isChecking = true) }
+            when (val result = updateChecker.checkForUpdate()) {
+                is UpdateCheckResult.UpdateAvailable -> {
+                    _updateState.value = UpdateUiState(
+                        isChecking = false,
+                        availableRelease = result.release,
+                        showDialog = true,
+                        statusMessage = "Tersedia pembaruan versi v${result.release.latestVersion}."
+                    )
+                }
+
+                is UpdateCheckResult.UpToDate -> {
+                    val msg = "Aplikasi sudah menggunakan versi terbaru (v${result.currentVersion})."
+                    _updateState.value = UpdateUiState(
+                        isChecking = false,
+                        availableRelease = null,
+                        showDialog = false,
+                        statusMessage = msg
+                    )
+                    if (isManual) {
+                        _messages.tryEmit(msg)
+                    }
+                }
+
+                is UpdateCheckResult.Error -> {
+                    _updateState.update {
+                        it.copy(
+                            isChecking = false,
+                            statusMessage = if (isManual) result.message else it.statusMessage
+                        )
+                    }
+                    if (isManual) {
+                        _messages.tryEmit(result.message)
+                    }
+                }
+            }
+        }
+    }
+
+    fun dismissUpdateDialog() {
+        _updateState.update { it.copy(showDialog = false) }
     }
 
     fun refreshEnvironmentStatus() {
