@@ -6,52 +6,46 @@ import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase
 import org.osmdroid.util.MapTileIndex
 
 /**
- * Penyedia gaya peta HD 100% gratis tanpa API key:
- * - CartoDB Dark Matter (@2x) : Mode Gelap Modern
- * - CartoDB Voyager (@2x)     : Mode Terang Modern
- * - Esri World Imagery        : Citra Satelit Asli ({z}/{y}/{x})
+ * Penyedia gaya peta modern 100% gratis tanpa API key & tanpa watermark (Esri ArcGIS Public Basemaps):
+ * - Gelap  : Esri World Street Map + matriks Dark Mode pelindung hue (full detail s.d. zoom 19)
+ * - Terang : Esri World Street Map modern
+ * - Satelit: Esri World Imagery HD
  */
 object MapTileSources {
 
-    private val CARTO_DARK_MATTER = object : OnlineTileSourceBase(
-        "CartoDarkMatterHD",
+    private val ESRI_STREET_DARK = object : OnlineTileSourceBase(
+        "EsriWorldStreetDark",
         1,
-        20,
+        19,
         256,
-        "@2x.png",
+        "",
         arrayOf(
-            "https://a.basemaps.cartocdn.com/dark_all/",
-            "https://b.basemaps.cartocdn.com/dark_all/",
-            "https://c.basemaps.cartocdn.com/dark_all/",
-            "https://d.basemaps.cartocdn.com/dark_all/"
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/"
         )
     ) {
         override fun getTileURLString(pMapTileIndex: Long): String {
             return baseUrl +
                 MapTileIndex.getZoom(pMapTileIndex) + "/" +
-                MapTileIndex.getX(pMapTileIndex) + "/" +
-                MapTileIndex.getY(pMapTileIndex) + mImageFilenameEnding
+                MapTileIndex.getY(pMapTileIndex) + "/" +
+                MapTileIndex.getX(pMapTileIndex)
         }
     }
 
-    private val CARTO_VOYAGER = object : OnlineTileSourceBase(
-        "CartoVoyagerHD",
+    private val ESRI_STREET_LIGHT = object : OnlineTileSourceBase(
+        "EsriWorldStreetLight",
         1,
-        20,
+        19,
         256,
-        "@2x.png",
+        "",
         arrayOf(
-            "https://a.basemaps.cartocdn.com/rastertiles/voyager/",
-            "https://b.basemaps.cartocdn.com/rastertiles/voyager/",
-            "https://c.basemaps.cartocdn.com/rastertiles/voyager/",
-            "https://d.basemaps.cartocdn.com/rastertiles/voyager/"
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/"
         )
     ) {
         override fun getTileURLString(pMapTileIndex: Long): String {
             return baseUrl +
                 MapTileIndex.getZoom(pMapTileIndex) + "/" +
-                MapTileIndex.getX(pMapTileIndex) + "/" +
-                MapTileIndex.getY(pMapTileIndex) + mImageFilenameEnding
+                MapTileIndex.getY(pMapTileIndex) + "/" +
+                MapTileIndex.getX(pMapTileIndex)
         }
     }
 
@@ -66,7 +60,6 @@ object MapTileSources {
         )
     ) {
         override fun getTileURLString(pMapTileIndex: Long): String {
-            // ArcGIS REST menggunakan urutan {z}/{y}/{x}
             return baseUrl +
                 MapTileIndex.getZoom(pMapTileIndex) + "/" +
                 MapTileIndex.getY(pMapTileIndex) + "/" +
@@ -75,8 +68,8 @@ object MapTileSources {
     }
 
     fun forStyle(style: MapStyle): ITileSource = when (style) {
-        MapStyle.DARK_MODERN -> CARTO_DARK_MATTER
-        MapStyle.LIGHT_MODERN -> CARTO_VOYAGER
+        MapStyle.DARK_MODERN -> ESRI_STREET_DARK
+        MapStyle.LIGHT_MODERN -> ESRI_STREET_LIGHT
         MapStyle.SATELLITE -> ESRI_SATELLITE
     }
 }

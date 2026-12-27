@@ -31,8 +31,8 @@ import org.osmdroid.views.overlay.MapEventsOverlay
 
 /**
  * Abstraksi penyedia peta (ADR-004).
- * Mendukung 3 gaya peta HD gratis tanpa API key (Gelap Modern, Terang Modern, Satelit)
- * dengan pre-centering & latar gelap agar bebas kilatan putih.
+ * Mendukung 3 gaya peta gratis tanpa API key & tanpa watermark (Esri ArcGIS):
+ * Gelap Modern, Terang Modern, dan Satelit HD.
  */
 @Composable
 fun MyMockMapView(
@@ -50,17 +50,38 @@ fun MyMockMapView(
     val latestOnMapReady by rememberUpdatedState(onMapReady)
     var hasNotifiedReady by remember { mutableStateOf(false) }
 
-    val softLightFilter = remember {
+    // Matriks True Dark Mode (invert + hue-rotate 180° + dark slate tone)
+    // Menjaga air tetap biru tua & taman tetap hijau gelap sementara latar jalan jadi Dark Slate nyaman di mata.
+    val darkSlateMapFilter = remember {
         ColorMatrixColorFilter(
             ColorMatrix(
                 floatArrayOf(
-                    0.92f, 0f, 0f, 0f, -4f,
-                    0f, 0.93f, 0f, 0f, -3f,
-                    0f, 0f, 0.95f, 0f, 0f,
+                    0.50f, -1.25f, -0.12f, 0f, 236f,
+                    -0.37f, -0.37f, -0.12f, 0f, 240f,
+                    -0.37f, -1.25f, 0.75f, 0f, 248f,
                     0f, 0f, 0f, 1f, 0f
                 )
             )
         )
+    }
+
+    val softLightFilter = remember {
+        ColorMatrixColorFilter(
+            ColorMatrix(
+                floatArrayOf(
+                    0.91f, 0f, 0f, 0f, -5f,
+                    0f, 0.92f, 0f, 0f, -4f,
+                    0f, 0f, 0.94f, 0f, -1f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+        )
+    }
+
+    fun filterForStyle(style: MapStyle): ColorMatrixColorFilter? = when (style) {
+        MapStyle.DARK_MODERN -> darkSlateMapFilter
+        MapStyle.LIGHT_MODERN -> softLightFilter
+        MapStyle.SATELLITE -> null
     }
 
     val mapView = remember {
@@ -71,13 +92,11 @@ fun MyMockMapView(
             setMultiTouchControls(true)
             zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
             minZoomLevel = 3.0
-            maxZoomLevel = 20.0
+            maxZoomLevel = 19.5
 
             overlayManager.tilesOverlay.loadingBackgroundColor = Color.parseColor("#151C26")
             overlayManager.tilesOverlay.loadingLineColor = Color.parseColor("#232E3F")
-            overlayManager.tilesOverlay.setColorFilter(
-                if (mapStyle == MapStyle.LIGHT_MODERN) softLightFilter else null
-            )
+            overlayManager.tilesOverlay.setColorFilter(filterForStyle(mapStyle))
 
             controller.setZoom(15.5)
             controller.setCenter(GeoPoint(initialLatitude, initialLongitude))
@@ -118,9 +137,7 @@ fun MyMockMapView(
 
     LaunchedEffect(mapStyle) {
         mapView.setTileSource(MapTileSources.forStyle(mapStyle))
-        mapView.overlayManager.tilesOverlay.setColorFilter(
-            if (mapStyle == MapStyle.LIGHT_MODERN) softLightFilter else null
-        )
+        mapView.overlayManager.tilesOverlay.setColorFilter(filterForStyle(mapStyle))
         mapView.invalidate()
     }
 
