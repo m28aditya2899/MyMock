@@ -1,8 +1,18 @@
 package com.mymock.app.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -11,10 +21,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.mymock.app.domain.model.MockSessionState
@@ -44,11 +62,19 @@ fun MapScreen(
     } else {
         MyMockPalette.AccentBlueDark
     }
+    var isMapReady by remember { mutableStateOf(false) }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MyMockPalette.SlateBg)
+    ) {
         MyMockMapView(
+            initialLatitude = mapState.selectedLat,
+            initialLongitude = mapState.selectedLng,
             cameraCommand = mapState.cameraCommand,
             onCenterChanged = onMapCenterChanged,
+            onMapReady = { isMapReady = true },
             modifier = Modifier.fillMaxSize()
         )
 
@@ -88,6 +114,17 @@ fun MapScreen(
             )
         }
 
+        // Animasi transisi halus (radar pulse + fade-out) menutupi inisialisasi peta awal
+        AnimatedVisibility(
+            visible = !isMapReady,
+            exit = fadeOut(
+                animationSpec = tween(durationMillis = 480, easing = FastOutSlowInEasing)
+            ),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            MapLoadingOverlay()
+        }
+
         SearchOverlayBar(
             query = mapState.searchQuery,
             results = mapState.searchResults,
@@ -114,5 +151,70 @@ fun MapScreen(
                 .align(Alignment.BottomCenter)
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         )
+    }
+}
+
+@Composable
+private fun MapLoadingOverlay() {
+    val infiniteTransition = rememberInfiniteTransition(label = "mapRadar")
+    val pulseScale by infiniteTransition.animateFloat(
+        initialValue = 0.85f,
+        targetValue = 1.65f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "pulseScale"
+    )
+    val pulseAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.55f,
+        targetValue = 0.0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "pulseAlpha"
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MyMockPalette.SlateBg),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier
+                        .size(72.dp)
+                        .scale(pulseScale)
+                        .alpha(pulseAlpha)
+                        .clip(CircleShape)
+                        .background(MyMockPalette.AccentBlue.copy(alpha = 0.35f))
+                )
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(MyMockPalette.AccentContainerDark),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.LocationOn,
+                        contentDescription = null,
+                        tint = MyMockPalette.AccentBlue,
+                        modifier = Modifier.size(26.dp)
+                    )
+                }
+            }
+            Text(
+                text = "Menyiapkan peta...",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }

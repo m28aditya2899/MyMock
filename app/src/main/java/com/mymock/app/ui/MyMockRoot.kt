@@ -4,6 +4,11 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -138,8 +143,9 @@ fun MyMockRoot(
             .fillMaxSize()
             .padding(innerPadding)
 
-        when (currentTab) {
-            MyMockTab.MAP -> MapScreen(
+        Box(modifier = contentModifier) {
+            // Pertahankan peta tetap aktif di latar agar kembali ke tab Peta langsung mulus tanpa blink
+            MapScreen(
                 mapState = mapState,
                 mockSession = mockSession,
                 isEnvironmentReady = envStatus.isReady,
@@ -150,55 +156,67 @@ fun MyMockRoot(
                 onPinCurrentClick = { showSavePinDialog = true },
                 onToggleMockClick = viewModel::toggleMockCurrentSelection,
                 onOpenSetupClick = viewModel::openSetupSheet,
-                modifier = contentModifier
+                modifier = Modifier.fillMaxSize()
             )
 
-            MyMockTab.PINNED -> PinnedScreen(
-                locations = savedLocations,
-                filterQuery = pinnedFilter,
-                onFilterChange = viewModel::onPinnedFilterChange,
-                onActivateLocation = { saved ->
-                    currentTab = MyMockTab.MAP
-                    viewModel.startMock(
-                        latitude = saved.latitude,
-                        longitude = saved.longitude,
-                        label = saved.name,
-                        address = saved.address,
-                        savedLocationId = saved.id
-                    )
-                },
-                onTogglePin = viewModel::togglePin,
-                onRename = viewModel::renamePin,
-                onDelete = viewModel::deleteSaved,
-                modifier = contentModifier
-            )
+            AnimatedVisibility(
+                visible = currentTab == MyMockTab.PINNED,
+                enter = fadeIn(tween(180)),
+                exit = fadeOut(tween(180))
+            ) {
+                PinnedScreen(
+                    locations = savedLocations,
+                    filterQuery = pinnedFilter,
+                    onFilterChange = viewModel::onPinnedFilterChange,
+                    onActivateLocation = { saved ->
+                        currentTab = MyMockTab.MAP
+                        viewModel.startMock(
+                            latitude = saved.latitude,
+                            longitude = saved.longitude,
+                            label = saved.name,
+                            address = saved.address,
+                            savedLocationId = saved.id
+                        )
+                    },
+                    onTogglePin = viewModel::togglePin,
+                    onRename = viewModel::renamePin,
+                    onDelete = viewModel::deleteSaved,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
 
-            MyMockTab.HISTORY -> HistoryScreen(
-                items = historyItems,
-                filterQuery = historyFilter,
-                onFilterChange = viewModel::onHistoryFilterChange,
-                onActivateHistory = { history ->
-                    currentTab = MyMockTab.MAP
-                    viewModel.startMock(
-                        latitude = history.latitude,
-                        longitude = history.longitude,
-                        label = history.label,
-                        address = history.address,
-                        savedLocationId = history.savedLocationId
-                    )
-                },
-                onPinHistoryItem = { history ->
-                    viewModel.saveAsPin(
-                        name = history.label,
-                        address = history.address,
-                        latitude = history.latitude,
-                        longitude = history.longitude
-                    )
-                },
-                onDeleteItem = viewModel::deleteHistoryItem,
-                onClearAll = viewModel::clearAllHistory,
-                modifier = contentModifier
-            )
+            AnimatedVisibility(
+                visible = currentTab == MyMockTab.HISTORY,
+                enter = fadeIn(tween(180)),
+                exit = fadeOut(tween(180))
+            ) {
+                HistoryScreen(
+                    items = historyItems,
+                    filterQuery = historyFilter,
+                    onFilterChange = viewModel::onHistoryFilterChange,
+                    onActivateHistory = { history ->
+                        currentTab = MyMockTab.MAP
+                        viewModel.startMock(
+                            latitude = history.latitude,
+                            longitude = history.longitude,
+                            label = history.label,
+                            address = history.address,
+                            savedLocationId = history.savedLocationId
+                        )
+                    },
+                    onPinHistoryItem = { history ->
+                        viewModel.saveAsPin(
+                            name = history.label,
+                            address = history.address,
+                            latitude = history.latitude,
+                            longitude = history.longitude
+                        )
+                    },
+                    onDeleteItem = viewModel::deleteHistoryItem,
+                    onClearAll = viewModel::clearAllHistory,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
         }
     }
 

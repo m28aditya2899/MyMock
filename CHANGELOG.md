@@ -10,6 +10,9 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan
 - Pembaruan desain antarmuka ke tema **Modern Dark Slate** rendah silau (kartu ber-border halus, filter redup ringan pada peta OpenStreetMap, penanda titik presisi, dan ikon aplikasi selaras).
 - Penyempurnaan seluruh teks UI dan notifikasi menjadi **Bahasa Indonesia resmi yang ramah awam** (menggantikan istilah teknis seperti *Mock/Setup/Pin*).
 
+### Fixed
+- Menghilangkan *blink*/kilatan saat peta pertama kali dibuka maupun saat berpindah tab melalui tema window gelap (`#0E131B`), *pre-centering* kamera peta, warna latar tile gelap, persistensi tab Peta, dan animasi transisi *radar pulse* + *fade-out*.
+
 ## [0.9.0] - 2026-12-27
 
 ### Added
