@@ -34,12 +34,26 @@ class MockEnvironmentChecker @Inject constructor(
         }
 
         val isMockSelected = isSelectedAsMockLocationApp()
+        val isDevEnabled = isDeveloperOptionsEnabled() || isMockSelected
 
         return MockEnvironmentStatus(
             hasLocationPermission = hasFine,
             hasNotificationPermission = hasNotification,
+            isDeveloperOptionsEnabled = isDevEnabled,
             isMockLocationAppSelected = isMockSelected
         )
+    }
+
+    fun isDeveloperOptionsEnabled(): Boolean {
+        return try {
+            Settings.Global.getInt(
+                context.contentResolver,
+                Settings.Global.DEVELOPMENT_SETTINGS_ENABLED,
+                0
+            ) == 1
+        } catch (_: Exception) {
+            false
+        }
     }
 
     fun isSelectedAsMockLocationApp(): Boolean {
@@ -62,6 +76,19 @@ class MockEnvironmentChecker @Inject constructor(
             mode == AppOpsManager.MODE_ALLOWED
         } catch (_: Exception) {
             false
+        }
+    }
+
+    fun buildAboutPhoneIntent(): Intent {
+        val aboutIntent = Intent(Settings.ACTION_DEVICE_INFO_SETTINGS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        return if (aboutIntent.resolveActivity(context.packageManager) != null) {
+            aboutIntent
+        } else {
+            Intent(Settings.ACTION_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
         }
     }
 

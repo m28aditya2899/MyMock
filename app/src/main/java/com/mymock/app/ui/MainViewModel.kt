@@ -196,6 +196,8 @@ class MainViewModel @Inject constructor(
         _showSetupSheet.value = false
     }
 
+    fun aboutPhoneIntent(): Intent = environmentChecker.buildAboutPhoneIntent()
+
     fun developerOptionsIntent(): Intent = environmentChecker.buildDeveloperOptionsIntent()
 
     fun onMapCenterChanged(latitude: Double, longitude: Double) {

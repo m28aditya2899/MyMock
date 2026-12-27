@@ -63,10 +63,14 @@ data class MockSessionState(
 data class MockEnvironmentStatus(
     val hasLocationPermission: Boolean = false,
     val hasNotificationPermission: Boolean = true,
+    val isDeveloperOptionsEnabled: Boolean = false,
     val isMockLocationAppSelected: Boolean = false
 ) {
     val isReady: Boolean
-        get() = hasLocationPermission && hasNotificationPermission && isMockLocationAppSelected
+        get() = hasLocationPermission &&
+            hasNotificationPermission &&
+            isDeveloperOptionsEnabled &&
+            isMockLocationAppSelected
 }
 
 enum class MapStyle(val id: String, val label: String) {

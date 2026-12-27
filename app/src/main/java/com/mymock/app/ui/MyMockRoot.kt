@@ -378,6 +378,9 @@ fun MyMockRoot(
                     viewModel.refreshEnvironmentStatus()
                 }
             },
+            onOpenAboutPhone = {
+                context.startActivity(viewModel.aboutPhoneIntent())
+            },
             onOpenDeveloperOptions = {
                 context.startActivity(viewModel.developerOptionsIntent())
             },

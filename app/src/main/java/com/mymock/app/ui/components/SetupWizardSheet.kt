@@ -9,8 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeveloperMode
 import androidx.compose.material.icons.rounded.LocationOn
@@ -40,6 +43,7 @@ fun SetupWizardSheet(
     status: MockEnvironmentStatus,
     onRequestLocationPermission: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
+    onOpenAboutPhone: () -> Unit,
     onOpenDeveloperOptions: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -50,6 +54,7 @@ fun SetupWizardSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -59,7 +64,7 @@ fun SetupWizardSheet(
                 style = MaterialTheme.typography.titleLarge
             )
             Text(
-                text = "Ikuti 3 langkah mudah berikut agar aplikasi dapat mengatur titik lokasi Anda tanpa perlu akses root.",
+                text = "Ikuti 4 langkah mudah berikut agar aplikasi dapat mengatur titik lokasi Anda tanpa perlu akses root.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -85,11 +90,37 @@ fun SetupWizardSheet(
             )
 
             SetupStepItem(
+                icon = Icons.Rounded.Build,
+                title = "3. Aktifkan Opsi Pengembang",
+                subtitle = if (status.isDeveloperOptionsEnabled) {
+                    "Opsi Pengembang pada ponsel Anda sudah aktif."
+                } else {
+                    "Menu Opsi Pengembang belum terbuka. Ikuti cara berikut untuk membukanya:"
+                },
+                helperBoxText = if (status.isDeveloperOptionsEnabled) {
+                    null
+                } else {
+                    "• Ketuk 'Buka Tentang Ponsel' di bawah.\n" +
+                        "• Masuk ke 'Informasi Perangkat Lunak' (jika ada), lalu cari 'Nomor Bentukan' / 'Versi Perangkat Lunak' / 'Build Number'.\n" +
+                        "• Ketuk tulisan tersebut 7 kali berturut-turut sampai muncul pesan \"Anda sekarang adalah pengembang!\" (masukkan PIN layar jika diminta).\n" +
+                        "• Kembali ke MyMock — langkah ini akan otomatis tercentang."
+                },
+                isDone = status.isDeveloperOptionsEnabled,
+                actionLabel = "Buka Tentang Ponsel",
+                onAction = onOpenAboutPhone
+            )
+
+            SetupStepItem(
                 icon = Icons.Rounded.DeveloperMode,
-                title = "3. Pilih MyMock di Opsi Pengembang",
-                subtitle = "Buka Opsi Pengembang → ketuk 'Pilih aplikasi lokasi palsu' → pilih MyMock. Jika menu Opsi Pengembang belum muncul, buka Pengaturan → Tentang Ponsel, lalu ketuk 'Nomor Bentukan' sebanyak 7 kali.",
+                title = "4. Pilih MyMock di Opsi Pengembang",
+                subtitle = if (status.isDeveloperOptionsEnabled) {
+                    "Ketuk 'Buka Opsi Pengembang', gulir ke bawah hingga menemukan 'Pilih aplikasi lokasi palsu', lalu pilih MyMock."
+                } else {
+                    "Selesaikan Langkah 3 terlebih dahulu agar menu Opsi Pengembang muncul di Pengaturan ponsel Anda."
+                },
                 isDone = status.isMockLocationAppSelected,
-                actionLabel = "Buka Pengaturan",
+                actionLabel = "Buka Opsi Pengembang",
+                actionEnabled = status.isDeveloperOptionsEnabled,
                 onAction = onOpenDeveloperOptions
             )
 
@@ -120,7 +151,9 @@ private fun SetupStepItem(
     subtitle: String,
     isDone: Boolean,
     actionLabel: String,
-    onAction: () -> Unit
+    onAction: () -> Unit,
+    helperBoxText: String? = null,
+    actionEnabled: Boolean = true
 ) {
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -146,7 +179,7 @@ private fun SetupStepItem(
             )
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -165,10 +198,25 @@ private fun SetupStepItem(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (!helperBoxText.isNullOrBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MyMockPalette.SlateSurface,
+                        border = BorderStroke(1.dp, MyMockPalette.SlateBorder),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = helperBoxText,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(10.dp)
+                        )
+                    }
+                }
                 if (!isDone) {
-                    Spacer(Modifier.height(4.dp))
                     FilledTonalButton(
                         onClick = onAction,
+                        enabled = actionEnabled,
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(actionLabel)

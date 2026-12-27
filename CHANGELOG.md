@@ -6,6 +6,9 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan
 
 ## [Unreleased]
 
+### Added
+- Deteksi otomatis status **Opsi Pengembang (*Developer Options*)** di `SetupWizardSheet` (4 langkah) beserta kotak panduan membuka Opsi Pengembang (ketuk *Nomor Bentukan / Build Number* 7x) dan tombol pintas langsung **Buka Tentang Ponsel** bagi pengguna baru.
+
 ## [1.0.0] - 2026-12-27
 
 ### Added
