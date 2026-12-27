@@ -253,17 +253,30 @@ fun MyMockRoot(
                         when (overlayTab) {
                             MyMockTab.PINNED -> PinnedScreen(
                                 locations = savedLocations,
+                                mockSession = mockSession,
                                 filterQuery = pinnedFilter,
                                 onFilterChange = viewModel::onPinnedFilterChange,
-                                onActivateLocation = { saved ->
+                                onOpenOnMap = { saved ->
                                     currentTab = MyMockTab.MAP
-                                    viewModel.startMock(
+                                    viewModel.focusLocation(
                                         latitude = saved.latitude,
                                         longitude = saved.longitude,
                                         label = saved.name,
-                                        address = saved.address,
-                                        savedLocationId = saved.id
+                                        address = saved.address
                                     )
+                                },
+                                onTogglePlayLocation = { saved, isCurrentlyActive ->
+                                    if (isCurrentlyActive) {
+                                        viewModel.stopMock()
+                                    } else {
+                                        viewModel.startMock(
+                                            latitude = saved.latitude,
+                                            longitude = saved.longitude,
+                                            label = saved.name,
+                                            address = saved.address,
+                                            savedLocationId = saved.id
+                                        )
+                                    }
                                 },
                                 onTogglePin = viewModel::togglePin,
                                 onRename = viewModel::renamePin,
@@ -273,17 +286,30 @@ fun MyMockRoot(
 
                             MyMockTab.HISTORY -> HistoryScreen(
                                 items = historyItems,
+                                mockSession = mockSession,
                                 filterQuery = historyFilter,
                                 onFilterChange = viewModel::onHistoryFilterChange,
-                                onActivateHistory = { history ->
+                                onOpenOnMap = { history ->
                                     currentTab = MyMockTab.MAP
-                                    viewModel.startMock(
+                                    viewModel.focusLocation(
                                         latitude = history.latitude,
                                         longitude = history.longitude,
                                         label = history.label,
-                                        address = history.address,
-                                        savedLocationId = history.savedLocationId
+                                        address = history.address
                                     )
+                                },
+                                onTogglePlayHistory = { history, isCurrentlyActive ->
+                                    if (isCurrentlyActive) {
+                                        viewModel.stopMock()
+                                    } else {
+                                        viewModel.startMock(
+                                            latitude = history.latitude,
+                                            longitude = history.longitude,
+                                            label = history.label,
+                                            address = history.address,
+                                            savedLocationId = history.savedLocationId
+                                        )
+                                    }
                                 },
                                 onPinHistoryItem = { history ->
                                     viewModel.saveAsPin(

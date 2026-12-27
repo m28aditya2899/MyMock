@@ -9,6 +9,7 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan
 ### Added
 - Fitur **Periksa Pembaruan (Check Update)** otomatis saat buka aplikasi dan manual lewat tab baru **Pengaturan** berbasis GitHub Releases API (`UpdateChecker`, `AppVersionComparator` + unit test, `UpdateDialog`, dan `SettingsScreen`).
 - Upgrade mesin peta ke **MapLibre Android SDK (Vector)** + **OpenFreeMap Liberty** (100% gratis tanpa API key) dengan tombol cepat 1 ketukan **2D | 3D** (peta vektor modern 2D + gedung 3D timbul lengkap dengan nama jalan tajam dan rotasi 360°).
+- Indikator status aktif langsung pada daftar **Tersimpan** dan **Riwayat**: highlight kartu hijau zamrud, lencana **`● Aktif`**, dan tombol **Play ↔ Stop** langsung di tempat.
 
 ### Changed
 - Pembaruan desain antarmuka ke tema **Modern Dark Slate** rendah silau (kartu ber-border halus, filter redup ringan pada peta OpenStreetMap, penanda titik presisi, dan ikon aplikasi selaras).

@@ -295,7 +295,8 @@ class MainViewModel @Inject constructor(
             context = appContext,
             latitude = latitude,
             longitude = longitude,
-            label = label
+            label = label,
+            savedLocationId = savedLocationId
         )
 
         viewModelScope.launch {

@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PushPin
@@ -23,8 +25,11 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -37,11 +42,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mymock.app.core.CoordinateParser
+import com.mymock.app.domain.model.MockSessionState
 import com.mymock.app.domain.model.SavedLocation
 import com.mymock.app.ui.components.SavePinDialog
 import com.mymock.app.ui.theme.MyMockPalette
@@ -49,9 +57,11 @@ import com.mymock.app.ui.theme.MyMockPalette
 @Composable
 fun PinnedScreen(
     locations: List<SavedLocation>,
+    mockSession: MockSessionState,
     filterQuery: String,
     onFilterChange: (String) -> Unit,
-    onActivateLocation: (SavedLocation) -> Unit,
+    onOpenOnMap: (SavedLocation) -> Unit,
+    onTogglePlayLocation: (SavedLocation, Boolean) -> Unit,
     onTogglePin: (SavedLocation) -> Unit,
     onRename: (Long, String) -> Unit,
     onDelete: (SavedLocation) -> Unit,
@@ -119,25 +129,31 @@ fun PinnedScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(locations, key = { it.id }) { item ->
+                    val isActive = mockSession.isMatchingLocation(
+                        lat = item.latitude,
+                        lng = item.longitude,
+                        itemSavedId = item.id
+                    )
+
                     Surface(
                         shape = MaterialTheme.shapes.medium,
-                        color = MyMockPalette.SlateCard,
+                        color = if (isActive) Color(0xFF132620) else MyMockPalette.SlateCard,
                         border = BorderStroke(
-                            1.dp,
-                            if (item.isPinned) {
-                                MyMockPalette.PinAmber.copy(alpha = 0.35f)
-                            } else {
-                                MyMockPalette.SlateBorder
+                            width = if (isActive) 1.5.dp else 1.dp,
+                            color = when {
+                                isActive -> MyMockPalette.ActiveEmerald
+                                item.isPinned -> MyMockPalette.PinAmber.copy(alpha = 0.35f)
+                                else -> MyMockPalette.SlateBorder
                             }
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onActivateLocation(item) }
+                            .clickable { onOpenOnMap(item) }
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 12.dp),
+                                .padding(horizontal = 10.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
@@ -163,14 +179,23 @@ fun PinnedScreen(
 
                             Column(
                                 modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
-                                Text(
-                                    text = item.name,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = item.name,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                    if (isActive) {
+                                        ActiveBadgePill()
+                                    }
+                                }
                                 item.address?.takeIf { it.isNotBlank() }?.let { addr ->
                                     Text(
                                         text = addr,
@@ -185,29 +210,56 @@ fun PinnedScreen(
                                     style = MaterialTheme.typography.labelMedium.copy(
                                         fontFamily = FontFamily.Monospace
                                     ),
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = if (isActive) {
+                                        MyMockPalette.ActiveEmerald
+                                    } else {
+                                        MaterialTheme.colorScheme.primary
+                                    }
                                 )
                             }
 
-                            IconButton(onClick = { onActivateLocation(item) }) {
+                            FilledTonalIconButton(
+                                onClick = { onTogglePlayLocation(item, isActive) },
+                                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                    containerColor = if (isActive) {
+                                        MyMockPalette.StopCoral.copy(alpha = 0.22f)
+                                    } else {
+                                        MyMockPalette.ActiveEmeraldBg
+                                    },
+                                    contentColor = if (isActive) {
+                                        MyMockPalette.StopCoral
+                                    } else {
+                                        MyMockPalette.ActiveEmerald
+                                    }
+                                ),
+                                modifier = Modifier.size(38.dp)
+                            ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.PlayArrow,
-                                    contentDescription = "Aktifkan Lokasi",
-                                    tint = MyMockPalette.ActiveEmerald
+                                    imageVector = if (isActive) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
+                                    contentDescription = if (isActive) "Matikan Lokasi" else "Aktifkan Lokasi"
                                 )
                             }
-                            IconButton(onClick = { editingItem = item }) {
+
+                            IconButton(
+                                onClick = { editingItem = item },
+                                modifier = Modifier.size(36.dp)
+                            ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Edit,
                                     contentDescription = "Ubah Nama",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
-                            IconButton(onClick = { onDelete(item) }) {
+                            IconButton(
+                                onClick = { onDelete(item) },
+                                modifier = Modifier.size(36.dp)
+                            ) {
                                 Icon(
                                     imageVector = Icons.Rounded.DeleteOutline,
                                     contentDescription = "Hapus",
-                                    tint = MyMockPalette.StopCoral
+                                    tint = MyMockPalette.StopCoral,
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
                         }
@@ -228,5 +280,32 @@ fun PinnedScreen(
                 editingItem = null
             }
         )
+    }
+}
+
+@Composable
+internal fun ActiveBadgePill() {
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = MyMockPalette.ActiveEmeraldBg,
+        border = BorderStroke(1.dp, MyMockPalette.ActiveEmerald.copy(alpha = 0.5f))
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(MyMockPalette.ActiveEmerald)
+            )
+            Text(
+                text = "Aktif",
+                style = MaterialTheme.typography.labelMedium,
+                color = MyMockPalette.ActiveEmerald
+            )
+        }
     }
 }

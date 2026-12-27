@@ -17,6 +17,7 @@ class MockStateHolder @Inject constructor() {
         latitude: Double,
         longitude: Double,
         label: String?,
+        savedLocationId: Long? = null,
         accuracyMeters: Float = 5.0f,
         updateIntervalMs: Long = 1000L
     ) {
@@ -25,6 +26,7 @@ class MockStateHolder @Inject constructor() {
             latitude = latitude,
             longitude = longitude,
             label = label,
+            savedLocationId = savedLocationId,
             accuracyMeters = accuracyMeters,
             updateIntervalMs = updateIntervalMs,
             startedAt = System.currentTimeMillis(),
@@ -36,6 +38,7 @@ class MockStateHolder @Inject constructor() {
         _state.update {
             it.copy(
                 isMocking = false,
+                savedLocationId = null,
                 startedAt = null,
                 errorMessage = errorMessage
             )

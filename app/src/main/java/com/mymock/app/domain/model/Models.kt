@@ -42,11 +42,23 @@ data class MockSessionState(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val label: String? = null,
+    val savedLocationId: Long? = null,
     val accuracyMeters: Float = 5.0f,
     val updateIntervalMs: Long = 1000L,
     val startedAt: Long? = null,
     val errorMessage: String? = null
-)
+) {
+    fun isMatchingLocation(lat: Double, lng: Double, itemSavedId: Long? = null): Boolean {
+        if (!isMocking) return false
+        if (itemSavedId != null && savedLocationId != null && itemSavedId == savedLocationId) {
+            return true
+        }
+        val activeLat = latitude ?: return false
+        val activeLng = longitude ?: return false
+        return kotlin.math.abs(activeLat - lat) < 0.00008 &&
+            kotlin.math.abs(activeLng - lng) < 0.00008
+    }
+}
 
 data class MockEnvironmentStatus(
     val hasLocationPermission: Boolean = false,

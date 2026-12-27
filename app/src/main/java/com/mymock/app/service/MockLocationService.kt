@@ -67,6 +67,8 @@ class MockLocationService : Service() {
                 val lat = intent.getDoubleExtra(EXTRA_LAT, Double.NaN)
                 val lng = intent.getDoubleExtra(EXTRA_LNG, Double.NaN)
                 val label = intent.getStringExtra(EXTRA_LABEL)
+                val rawSavedId = intent.getLongExtra(EXTRA_SAVED_ID, -1L)
+                val savedId = if (rawSavedId >= 0L) rawSavedId else null
                 val accuracy = intent.getFloatExtra(EXTRA_ACCURACY, 5.0f)
                 val intervalMs = intent.getLongExtra(EXTRA_INTERVAL_MS, 1000L).coerceAtLeast(300L)
 
@@ -76,7 +78,7 @@ class MockLocationService : Service() {
                     return START_NOT_STICKY
                 }
 
-                startMocking(lat, lng, label, accuracy, intervalMs)
+                startMocking(lat, lng, label, savedId, accuracy, intervalMs)
             }
         }
         return START_STICKY
@@ -95,6 +97,7 @@ class MockLocationService : Service() {
         latitude: Double,
         longitude: Double,
         label: String?,
+        savedLocationId: Long?,
         accuracyMeters: Float,
         intervalMs: Long
     ) {
@@ -135,6 +138,7 @@ class MockLocationService : Service() {
             latitude = latitude,
             longitude = longitude,
             label = displayTitle,
+            savedLocationId = savedLocationId,
             accuracyMeters = accuracyMeters,
             updateIntervalMs = intervalMs
         )
@@ -337,6 +341,7 @@ class MockLocationService : Service() {
         const val EXTRA_LAT = "extra_lat"
         const val EXTRA_LNG = "extra_lng"
         const val EXTRA_LABEL = "extra_label"
+        const val EXTRA_SAVED_ID = "extra_saved_id"
         const val EXTRA_ACCURACY = "extra_accuracy"
         const val EXTRA_INTERVAL_MS = "extra_interval_ms"
 
@@ -345,6 +350,7 @@ class MockLocationService : Service() {
             latitude: Double,
             longitude: Double,
             label: String?,
+            savedLocationId: Long? = null,
             accuracyMeters: Float = 5.0f,
             intervalMs: Long = 1000L
         ) {
@@ -353,6 +359,9 @@ class MockLocationService : Service() {
                 putExtra(EXTRA_LAT, latitude)
                 putExtra(EXTRA_LNG, longitude)
                 putExtra(EXTRA_LABEL, label)
+                if (savedLocationId != null) {
+                    putExtra(EXTRA_SAVED_ID, savedLocationId)
+                }
                 putExtra(EXTRA_ACCURACY, accuracyMeters)
                 putExtra(EXTRA_INTERVAL_MS, intervalMs)
             }
