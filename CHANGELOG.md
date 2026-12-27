@@ -6,6 +6,12 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-27
+
+### Changed
+- Menggunakan **Release Keystore permanen resmi** pada pipeline GitHub Actions sehingga seluruh rilis publik berikutnya mendukung pembaruan langsung (*in-place update*) tanpa perlu *uninstall* dan tanpa kehilangan data tersimpan.
+- Penyempurnaan dekoder Base64 pada `.github/workflows/release.yml` agar tahan terhadap spasi/baris baru.
+
 ## [1.0.1] - 2026-12-27
 
 ### Added
