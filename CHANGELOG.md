@@ -17,7 +17,7 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan
 ### Fixed
 - Menghilangkan *blink*/kilatan saat peta pertama kali dibuka maupun saat berpindah tab melalui tema window gelap (`#0E131B`), *pre-centering* kamera peta, warna latar tile gelap, persistensi tab Peta, dan animasi transisi *radar pulse* + *fade-out*.
 - Menghilangkan latar peta yang sempat terlihat sekilas saat berpindah antar tab **Tersimpan ↔ Riwayat** dengan kontainer gelap solid dan `AnimatedContent` geser-halus.
-- Menyembunyikan status bar atas Android (*immersive status bar*) beserta `displayCutoutPadding` agar tampilan penuh rapi tanpa bertabrakan dengan lubang kamera depan.
+- Menyembunyikan status bar atas Android secara dinamis khusus di tab **Peta** (*fullscreen*), dan menampilkannya kembali pada tab **Tersimpan**, **Riwayat**, dan **Pengaturan** dengan `statusBarsPadding()`.
 
 ## [0.9.0] - 2026-12-27
 

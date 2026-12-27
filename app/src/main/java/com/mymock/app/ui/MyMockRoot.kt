@@ -1,11 +1,15 @@
 package com.mymock.app.ui
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -49,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -76,6 +81,7 @@ fun MyMockRoot(
     viewModel: MainViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    val view = LocalView.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
     val mapState by viewModel.mapState.collectAsStateWithLifecycle()
@@ -106,10 +112,28 @@ fun MyMockRoot(
         viewModel.refreshEnvironmentStatus()
     }
 
-    DisposableEffect(lifecycleOwner) {
+    fun applyStatusBarForTab(tab: MyMockTab) {
+        val window = (context as? Activity)?.window ?: return
+        val controller = WindowCompat.getInsetsController(window, view)
+        controller.isAppearanceLightStatusBars = false
+        if (tab == MyMockTab.MAP) {
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.statusBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.statusBars())
+        }
+    }
+
+    LaunchedEffect(currentTab) {
+        applyStatusBarForTab(currentTab)
+    }
+
+    DisposableEffect(lifecycleOwner, currentTab) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 viewModel.refreshEnvironmentStatus()
+                applyStatusBarForTab(currentTab)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
