@@ -116,7 +116,7 @@ class MockLocationService : Service() {
         val providersReady = setupTestProviders()
         if (!providersReady) {
             mockStateHolder.setInactive(
-                "MyMock belum dipilih sebagai aplikasi lokasi palsu di Opsi Pengembang."
+                "Aplikasi MyMock belum dipilih sebagai aplikasi lokasi palsu di menu Opsi Pengembang."
             )
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
@@ -146,7 +146,7 @@ class MockLocationService : Service() {
                     pushMockLocation(latitude, longitude, accuracyMeters)
                 } catch (_: SecurityException) {
                     mockStateHolder.setInactive(
-                        "Izin lokasi palsu dicabut dari Opsi Pengembang."
+                        "Akses aplikasi lokasi palsu dinonaktifkan dari Opsi Pengembang."
                     )
                     stopMockingAndSelf(keepError = true)
                     break
@@ -314,7 +314,7 @@ class MockLocationService : Service() {
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .setContentTitle("MyMock Aktif • $title")
+            .setContentTitle("Lokasi Palsu Aktif • $title")
             .setContentText(coords)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

@@ -1,6 +1,9 @@
 package com.mymock.app.ui.components
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,24 +12,27 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material.icons.rounded.WarningAmber
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mymock.app.core.CoordinateParser
@@ -46,16 +52,17 @@ fun LocationControlCard(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = MaterialTheme.shapes.large,
-        shadowElevation = 10.dp,
-        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(24.dp),
+        shadowElevation = 12.dp,
+        color = MyMockPalette.SlateCard.copy(alpha = 0.96f),
+        border = BorderStroke(1.dp, MyMockPalette.SlateBorder),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -63,47 +70,72 @@ fun LocationControlCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    shape = MaterialTheme.shapes.small,
+                    shape = RoundedCornerShape(50),
                     color = if (isMocking) {
-                        MyMockPalette.MockActiveGreen.copy(alpha = 0.14f)
+                        MyMockPalette.ActiveEmeraldBg
                     } else {
-                        MaterialTheme.colorScheme.secondaryContainer
+                        MyMockPalette.SlateSurfaceHigh
                     }
                 ) {
-                    Text(
-                        text = if (isMocking) "● Mock Aktif" else "○ Siap Simulasi",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (isMocking) {
-                            MyMockPalette.MockActiveGreen
-                        } else {
-                            MaterialTheme.colorScheme.onSecondaryContainer
-                        },
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (isMocking) MyMockPalette.ActiveEmerald
+                                    else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                        )
+                        Text(
+                            text = if (isMocking) "Lokasi Palsu Aktif" else "Belum Aktif",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (isMocking) {
+                                MyMockPalette.ActiveEmerald
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
                 }
 
                 if (!isEnvironmentReady) {
-                    AssistChip(
+                    Surface(
                         onClick = onSetupClick,
-                        label = { Text("Perlu Setup", style = MaterialTheme.typography.labelMedium) },
-                        leadingIcon = {
+                        shape = RoundedCornerShape(50),
+                        color = MyMockPalette.WarningAmberBg,
+                        border = BorderStroke(1.dp, MyMockPalette.PinAmber.copy(alpha = 0.4f))
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
                             Icon(
-                                Icons.Rounded.WarningAmber,
+                                imageVector = Icons.Rounded.Tune,
                                 contentDescription = null,
-                                modifier = Modifier.size(16.dp)
+                                tint = MyMockPalette.PinAmber,
+                                modifier = Modifier.size(14.dp)
                             )
-                        },
-                        colors = AssistChipDefaults.assistChipColors(
-                            leadingIconContentColor = MyMockPalette.PinAmber
-                        )
-                    )
+                            Text(
+                                text = "Perlu Pengaturan",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MyMockPalette.PinAmber
+                            )
+                        }
+                    }
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = label,
                     style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -114,11 +146,19 @@ fun LocationControlCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
-                    text = CoordinateParser.format(latitude, longitude),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MyMockPalette.SlateSurface
+                ) {
+                    Text(
+                        text = CoordinateParser.format(latitude, longitude),
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontFamily = FontFamily.Monospace
+                        ),
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
             }
 
             Row(
@@ -128,27 +168,33 @@ fun LocationControlCard(
             ) {
                 FilledTonalIconButton(
                     onClick = onPinClick,
-                    modifier = Modifier.size(50.dp)
+                    shape = RoundedCornerShape(16.dp),
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MyMockPalette.SlateSurfaceHigh,
+                        contentColor = MyMockPalette.PinAmber
+                    ),
+                    modifier = Modifier.size(52.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.BookmarkAdd,
-                        contentDescription = "Simpan & Sematkan Lokasi"
+                        contentDescription = "Simpan Lokasi Favorit"
                     )
                 }
 
                 Button(
                     onClick = onToggleMockClick,
+                    shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (isMocking) {
-                            MyMockPalette.MockStopRed
+                            MyMockPalette.StopCoral
                         } else {
-                            MaterialTheme.colorScheme.primary
+                            MyMockPalette.AccentBlueDark
                         },
                         contentColor = Color.White
                     ),
                     modifier = Modifier
                         .weight(1f)
-                        .height(50.dp)
+                        .height(52.dp)
                 ) {
                     Icon(
                         imageVector = if (isMocking) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
@@ -156,7 +202,7 @@ fun LocationControlCard(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = if (isMocking) "Hentikan Mock" else "Mulai Mock Lokasi",
+                        text = if (isMocking) "Matikan Lokasi Palsu" else "Aktifkan Lokasi Palsu",
                         style = MaterialTheme.typography.titleMedium
                     )
                 }

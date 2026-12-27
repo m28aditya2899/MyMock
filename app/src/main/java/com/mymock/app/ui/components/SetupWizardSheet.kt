@@ -1,5 +1,6 @@
 package com.mymock.app.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeveloperMode
@@ -15,6 +17,7 @@ import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -25,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.mymock.app.domain.model.MockEnvironmentStatus
@@ -39,7 +43,10 @@ fun SetupWizardSheet(
     onOpenDeveloperOptions: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = MyMockPalette.SlateSurface
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -48,39 +55,39 @@ fun SetupWizardSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Panduan Aktifkan Mock (Tanpa Root)",
+                text = "Panduan Pengaturan Awal",
                 style = MaterialTheme.typography.titleLarge
             )
             Text(
-                text = "Lengkapi langkah di bawah agar MyMock dapat mengubah lokasi GPS tanpa akses root.",
+                text = "Ikuti 3 langkah mudah berikut agar aplikasi dapat mengatur titik lokasi Anda tanpa perlu akses root.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(2.dp))
 
             SetupStepItem(
                 icon = Icons.Rounded.LocationOn,
-                title = "1. Izin Lokasi Perangkat",
-                subtitle = "Diperlukan untuk menampilkan posisi & mengaktifkan layanan mock.",
+                title = "1. Izin Akses Lokasi",
+                subtitle = "Dibutuhkan untuk menampilkan peta dan mengatur titik lokasi.",
                 isDone = status.hasLocationPermission,
-                actionLabel = "Izinkan",
+                actionLabel = "Berikan Izin",
                 onAction = onRequestLocationPermission
             )
 
             SetupStepItem(
                 icon = Icons.Rounded.Notifications,
-                title = "2. Izin Notifikasi",
-                subtitle = "Menampilkan status aktif dan tombol Stop cepat saat mock berjalan.",
+                title = "2. Izin Pemberitahuan",
+                subtitle = "Menampilkan penanda saat lokasi palsu aktif agar mudah dimatikan kapan saja.",
                 isDone = status.hasNotificationPermission,
-                actionLabel = "Izinkan",
+                actionLabel = "Berikan Izin",
                 onAction = onRequestNotificationPermission
             )
 
             SetupStepItem(
                 icon = Icons.Rounded.DeveloperMode,
                 title = "3. Pilih MyMock di Opsi Pengembang",
-                subtitle = "Buka Opsi Pengembang → Pilih aplikasi lokasi palsu → pilih MyMock. (Belum ada Opsi Pengembang? Ketuk 'Nomor Bentukan / Build Number' 7x di Tentang Ponsel).",
+                subtitle = "Buka Opsi Pengembang → ketuk 'Pilih aplikasi lokasi palsu' → pilih MyMock. Jika menu Opsi Pengembang belum muncul, buka Pengaturan → Tentang Ponsel, lalu ketuk 'Nomor Bentukan' sebanyak 7 kali.",
                 isDone = status.isMockLocationAppSelected,
                 actionLabel = "Buka Pengaturan",
                 onAction = onOpenDeveloperOptions
@@ -90,10 +97,17 @@ fun SetupWizardSheet(
 
             Button(
                 onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = status.isReady
+                enabled = status.isReady,
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MyMockPalette.AccentBlueDark,
+                    contentColor = Color.White
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
             ) {
-                Text(if (status.isReady) "Siap Digunakan" else "Selesaikan Langkah di Atas")
+                Text(if (status.isReady) "Siap Digunakan" else "Lengkapi Langkah di Atas")
             }
         }
     }
@@ -110,7 +124,11 @@ private fun SetupStepItem(
 ) {
     Surface(
         shape = MaterialTheme.shapes.medium,
-        tonalElevation = 2.dp,
+        color = MyMockPalette.SlateCard,
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isDone) MyMockPalette.ActiveEmerald.copy(alpha = 0.4f) else MyMockPalette.SlateBorder
+        ),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -123,7 +141,7 @@ private fun SetupStepItem(
             Icon(
                 imageVector = if (isDone) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
                 contentDescription = null,
-                tint = if (isDone) MyMockPalette.MockActiveGreen else MaterialTheme.colorScheme.outline,
+                tint = if (isDone) MyMockPalette.ActiveEmerald else MaterialTheme.colorScheme.outline,
                 modifier = Modifier.size(22.dp)
             )
             Column(
@@ -149,7 +167,10 @@ private fun SetupStepItem(
                 )
                 if (!isDone) {
                     Spacer(Modifier.height(4.dp))
-                    FilledTonalButton(onClick = onAction) {
+                    FilledTonalButton(
+                        onClick = onAction,
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
                         Text(actionLabel)
                     }
                 }

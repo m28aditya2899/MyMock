@@ -4,15 +4,19 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Map
-import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -37,10 +41,11 @@ import com.mymock.app.ui.components.SetupWizardSheet
 import com.mymock.app.ui.screens.HistoryScreen
 import com.mymock.app.ui.screens.MapScreen
 import com.mymock.app.ui.screens.PinnedScreen
+import com.mymock.app.ui.theme.MyMockPalette
 
 private enum class MyMockTab(val label: String, val icon: ImageVector) {
     MAP("Peta", Icons.Rounded.Map),
-    PINNED("Disematkan", Icons.Rounded.PushPin),
+    PINNED("Tersimpan", Icons.Rounded.Bookmark),
     HISTORY("Riwayat", Icons.Rounded.History)
 }
 
@@ -76,7 +81,6 @@ fun MyMockRoot(
         viewModel.refreshEnvironmentStatus()
     }
 
-    // Re-check Developer Options & permissions whenever user returns to app
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -103,16 +107,29 @@ fun MyMockRoot(
     }
 
     Scaffold(
+        containerColor = MyMockPalette.SlateBg,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
-            NavigationBar {
-                MyMockTab.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = currentTab == tab,
-                        onClick = { currentTab = tab },
-                        icon = { Icon(tab.icon, contentDescription = tab.label) },
-                        label = { Text(tab.label) }
-                    )
+            Column {
+                HorizontalDivider(color = MyMockPalette.SlateBorder)
+                NavigationBar(
+                    containerColor = MyMockPalette.SlateSurface
+                ) {
+                    MyMockTab.entries.forEach { tab ->
+                        NavigationBarItem(
+                            selected = currentTab == tab,
+                            onClick = { currentTab = tab },
+                            icon = { Icon(tab.icon, contentDescription = tab.label) },
+                            label = { Text(tab.label) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MyMockPalette.AccentBlue,
+                                selectedTextColor = MyMockPalette.AccentBlue,
+                                indicatorColor = MyMockPalette.AccentContainerDark,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        )
+                    }
                 }
             }
         }
@@ -187,7 +204,7 @@ fun MyMockRoot(
 
     if (showSavePinDialog) {
         SavePinDialog(
-            title = "Simpan & Sematkan Lokasi",
+            title = "Simpan Lokasi Favorit",
             initialName = mapState.selectedLabel,
             onDismiss = { showSavePinDialog = false },
             onConfirm = { customName ->

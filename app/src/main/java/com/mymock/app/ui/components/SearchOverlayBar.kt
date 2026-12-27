@@ -1,5 +1,6 @@
 package com.mymock.app.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,9 +29,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mymock.app.domain.model.SearchResult
+import com.mymock.app.ui.theme.MyMockPalette
 
 @Composable
 fun SearchOverlayBar(
@@ -47,40 +50,52 @@ fun SearchOverlayBar(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Surface(
-            shape = RoundedCornerShape(28.dp),
-            shadowElevation = 6.dp,
-            color = MaterialTheme.colorScheme.surface
+            shape = RoundedCornerShape(20.dp),
+            shadowElevation = 8.dp,
+            color = MyMockPalette.SlateCard.copy(alpha = 0.96f),
+            border = BorderStroke(1.dp, MyMockPalette.SlateBorder)
         ) {
             OutlinedTextField(
                 value = query,
                 onValueChange = onQueryChange,
                 placeholder = {
                     Text(
-                        text = "Cari alamat atau koordinat (-6.17, 106.82)",
+                        text = "Cari alamat, nama tempat, atau koordinat",
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
                 leadingIcon = {
-                    Icon(Icons.Rounded.Search, contentDescription = "Cari lokasi")
+                    Icon(
+                        imageVector = Icons.Rounded.Search,
+                        contentDescription = "Cari lokasi",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 },
                 trailingIcon = {
                     when {
                         isSearching -> CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(18.dp),
                             strokeWidth = 2.dp
                         )
 
                         query.isNotEmpty() -> IconButton(onClick = onClear) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Hapus pencarian")
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = "Hapus pencarian",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+                    focusedBorderColor = Color.Transparent,
+                    unfocusedBorderColor = Color.Transparent,
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -89,8 +104,9 @@ fun SearchOverlayBar(
         if (results.isNotEmpty()) {
             Surface(
                 shape = MaterialTheme.shapes.medium,
-                shadowElevation = 8.dp,
-                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 10.dp,
+                color = MyMockPalette.SlateCard.copy(alpha = 0.98f),
+                border = BorderStroke(1.dp, MyMockPalette.SlateBorder),
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 260.dp)
@@ -130,7 +146,7 @@ fun SearchOverlayBar(
                                 )
                             }
                         }
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        HorizontalDivider(color = MyMockPalette.SlateBorder.copy(alpha = 0.6f))
                     }
                 }
             }

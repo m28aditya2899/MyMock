@@ -47,7 +47,7 @@ data class MapUiState(
     val selectedLat: Double = PreferencesStore.DEFAULT_LAT,
     val selectedLng: Double = PreferencesStore.DEFAULT_LNG,
     val selectedLabel: String = "Monas, Jakarta",
-    val selectedAddress: String = "Geser peta atau cari lokasi",
+    val selectedAddress: String = "Geser peta atau cari nama tempat",
     val isResolvingAddress: Boolean = false,
     val searchQuery: String = "",
     val searchResults: List<SearchResult> = emptyList(),
@@ -235,13 +235,13 @@ class MainViewModel @Inject constructor(
                 longitude = longitude,
                 savedLocationId = savedLocationId
             )
-            _messages.tryEmit("Mock aktif di $label")
+            _messages.tryEmit("Lokasi palsu aktif di $label")
         }
     }
 
     fun stopMock() {
         MockLocationService.stop(appContext)
-        _messages.tryEmit("Simulasi lokasi dihentikan")
+        _messages.tryEmit("Lokasi palsu dimatikan")
     }
 
     fun saveCurrentAsPin(customName: String) {
@@ -263,7 +263,7 @@ class MainViewModel @Inject constructor(
                 longitude = longitude,
                 isPinned = true
             )
-            _messages.tryEmit("Lokasi disimpan & disematkan")
+            _messages.tryEmit("Lokasi berhasil disimpan")
         }
     }
 
@@ -276,14 +276,14 @@ class MainViewModel @Inject constructor(
     fun renamePin(id: Long, newName: String) {
         viewModelScope.launch {
             repository.renameSavedLocation(id, newName)
-            _messages.tryEmit("Nama lokasi diperbarui")
+            _messages.tryEmit("Nama lokasi berhasil diubah")
         }
     }
 
     fun deleteSaved(item: SavedLocation) {
         viewModelScope.launch {
             repository.deleteSavedLocation(item.id)
-            _messages.tryEmit("\"${item.name}\" dihapus")
+            _messages.tryEmit("\"${item.name}\" berhasil dihapus")
         }
     }
 
@@ -304,7 +304,7 @@ class MainViewModel @Inject constructor(
     fun clearAllHistory() {
         viewModelScope.launch {
             repository.clearHistory()
-            _messages.tryEmit("Riwayat dibersihkan")
+            _messages.tryEmit("Seluruh riwayat berhasil dihapus")
         }
     }
 
@@ -328,7 +328,7 @@ class MainViewModel @Inject constructor(
                 } else {
                     state.copy(
                         selectedLabel = CoordinateParser.format(latitude, longitude),
-                        selectedAddress = "Koordinat terpilih",
+                        selectedAddress = "Titik koordinat terpilih",
                         isResolvingAddress = false
                     )
                 }

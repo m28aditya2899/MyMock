@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MyMock</string>
-    <string name="notification_channel_name">Simulasi Lokasi Aktif</string>
-    <string name="notification_channel_desc">Menjaga simulasi GPS MyMock tetap berjalan di latar belakang</string>
-    <string name="action_stop_mock">Hentikan</string>
+    <string name="notification_channel_name">Lokasi Palsu Aktif</string>
+    <string name="notification_channel_desc">Menjaga titik lokasi palsu tetap aktif selama aplikasi berjalan di latar belakang</string>
+    <string name="action_stop_mock">Matikan</string>
 </resources>

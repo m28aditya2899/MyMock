@@ -26,7 +26,7 @@ class NominatimGeocoder @Inject constructor() {
             return@withContext listOf(
                 SearchResult(
                     title = point.label,
-                    subtitle = "Lompat langsung ke koordinat ini",
+                    subtitle = "Arahkan peta ke titik koordinat ini",
                     latitude = point.latitude,
                     longitude = point.longitude,
                     isDirectCoordinate = true

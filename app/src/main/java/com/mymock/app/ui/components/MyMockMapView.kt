@@ -1,5 +1,7 @@
 package com.mymock.app.ui.components
 
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -24,8 +26,8 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 
 /**
- * MapProvider abstraction (ADR-004).
- * Default implementasi menggunakan OpenStreetMap (OSMDroid) yang 100% gratis tanpa API key.
+ * Abstraksi penyedia peta (ADR-004).
+ * Menggunakan OpenStreetMap (OSMDroid) dengan filter redup halus agar tidak terlalu terang di mata.
  */
 @Composable
 fun MyMockMapView(
@@ -46,7 +48,17 @@ fun MyMockMapView(
             maxZoomLevel = 20.0
             controller.setZoom(15.5)
 
-            // Tap anywhere on the map to smoothly recenter pin to tapped coordinate
+            // Redupkan sedikit kecerahan tile peta agar nyaman di mata tanpa merusak keterbacaan jalan
+            val softDimMatrix = ColorMatrix(
+                floatArrayOf(
+                    0.82f, 0f, 0f, 0f, -8f,
+                    0f, 0.84f, 0f, 0f, -6f,
+                    0f, 0f, 0.88f, 0f, -2f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+            overlayManager.tilesOverlay.setColorFilter(ColorMatrixColorFilter(softDimMatrix))
+
             overlays.add(
                 MapEventsOverlay(
                     object : MapEventsReceiver {
