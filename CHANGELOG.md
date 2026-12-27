@@ -6,16 +6,19 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-27
+
+### Added
+- Proyek Native Android (`com.mymock.app`) berbasis Kotlin 2.0, Jetpack Compose, Material 3, Hilt, Room, DataStore, dan Gradle 8.9 Version Catalog.
+- **Non-Root Mock Location Engine** (`MockLocationService`): `ForegroundService` tipe `location` dengan injeksi `LocationManager` + `FusedLocationProviderClient` dan notifikasi kontrol cepat (*Hentikan*).
+- **Guided Non-Root Setup Wizard** (`SetupWizardSheet`): pengecekan otomatis izin lokasi, izin notifikasi Android 13+, dan status *Developer Options → Select mock location app* dengan tombol pintas ke pengaturan.
+- **Peta Gratis OpenStreetMap** (`MyMockMapView` via OSMDroid) dengan tap/geser pin, tombol Start/Stop, dan reverse geocoding Nominatim.
+- **Search Cepat** (`SearchOverlayBar`): pencarian nama tempat/alamat (OSM Nominatim) serta parsing koordinat langsung (`CoordinateParser` + unit test).
+- **Pin Favorit & Riwayat** (`PinnedScreen`, `HistoryScreen`): penyimpanan lokal Room Database, pin-to-top, filter pencarian, rename, hapus, dan aktivasi 1-tap.
+- GitHub Actions CI (`.github/workflows/android-ci.yml`) untuk unit test dan build Debug APK otomatis.
+
 ### Changed
 - Finalisasi dan persetujuan [PRD.md](./PRD.md): Map SDK gratis (MapLibre / OpenStreetMap), Application ID netral `com.mymock.app`, dan distribusi awal APK via GitHub Releases.
-
-### Planned (MVP v1.0.0)
-- Inisialisasi proyek Native Android (Kotlin + Jetpack Compose + Material 3).
-- Non-Root Mock Location Engine (`LocationManager` + `FusedLocationProviderClient` + `ForegroundService`).
-- Guided Setup Wizard untuk aktivasi izin & *Developer Options*.
-- Peta interaktif dengan tap/drag pin dan kontrol Start/Stop.
-- Pencarian alamat & koordinat (*Search*).
-- Manajemen lokasi favorit tersemat (*Pin*) & riwayat lokasi (*History*) berbasis Room Database.
 
 ## [0.1.0] - 2026-12-27
 

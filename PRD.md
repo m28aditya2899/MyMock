@@ -63,32 +63,32 @@
 ## 5. Feature Requirements
 
 ### MVP Features (Must Have — v1.0)
-- [ ] **F1 — Non-Root Mock Location Engine**:
+- [x] **F1 — Non-Root Mock Location Engine**:
   - Menginjeksi koordinat GPS buatan menggunakan API resmi Android (`LocationManager` test provider & `FusedLocationProviderClient.setMockLocation`) tanpa akses root.
   - Berjalan sebagai `ForegroundService` (`foregroundServiceType="location"`) dengan notifikasi persisten yang menampilkan nama/koordinat aktif serta tombol **Stop** cepat langsung dari notifikasi.
   - *Acceptance criteria*: Lokasi palsu terbaca konsisten oleh aplikasi peta/lokasi lain di perangkat, tetap aktif saat aplikasi di-minimize, dan langsung kembali ke lokasi asli saat tombol Stop ditekan.
-- [ ] **F2 — User-Friendly Non-Root Setup Wizard**:
+- [x] **F2 — User-Friendly Non-Root Setup Wizard**:
   - Memeriksa otomatis status izin (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `POST_NOTIFICATIONS` untuk Android 13+) dan apakah MyMock sudah dipilih di *Developer Options → Select mock location app*.
   - Menampilkan panduan visual singkat + tombol pintas (*deep link*) langsung ke halaman *Settings / Developer Options* jika belum aktif.
   - *Acceptance criteria*: Pengguna tidak pernah menemui error mentah (`SecurityException`); setiap prasyarat yang kurang langsung diarahkan dengan instruksi jelas.
-- [ ] **F3 — Interactive Map & Pin Placement**:
+- [x] **F3 — Interactive Map & Pin Placement**:
   - Layar utama menampilkan peta interaktif *full-screen* dengan pin tengah / *tap-to-pin* yang presisi.
   - Menampilkan kartu informasi ringkas berisi nama lokasi/alamat (*reverse geocoding*) dan koordinat (`Lat, Lng`) secara real-time.
   - Tombol **Start Mock / Stop Mock** yang kontras dan mudah dijangkau (ibu jari) serta tombol kembali ke lokasi GPS asli (*My Location*).
   - *Acceptance criteria*: Pengguna dapat menggeser peta atau mengetuk titik tertentu, melihat koordinat ter-update seketika, dan mengaktifkan mock dengan 1 tombol.
-- [ ] **F4 — Location Search (Alamat, Tempat & Koordinat)**:
+- [x] **F4 — Location Search (Alamat, Tempat & Koordinat)**:
   - Search bar di bagian atas peta dengan dukungan pencarian nama tempat/alamat (*geocoding*) dan parsing koordinat langsung (format `-6.2088, 106.8456`).
   - Menampilkan daftar saran hasil pencarian (*autocomplete/results list*); mengetuk hasil akan memindahkan kamera & pin peta langsung ke titik tersebut.
   - *Acceptance criteria*: Pencarian teks maupun koordinat mengembalikan hasil akurat dan memindahkan pin peta dengan animasi halus.
-- [ ] **F5 — Pin & Favorite Locations (Saved Mocks)**:
+- [x] **F5 — Pin & Favorite Locations (Saved Mocks)**:
   - Pengguna dapat menyimpan lokasi saat ini ke daftar Favorit dengan label kustom (mis. "Kantor Pusat", "Gudang Barat") dan menyematkannya (*Pin to Top*).
   - Fitur pencarian/filter di dalam daftar Saved/Pinned Mocks, edit label, unpin, hapus, serta 1-tap untuk memilih & langsung memindahkan pin atau mengaktifkan mock.
   - *Acceptance criteria*: Data tersimpan permanen di perangkat (Room DB); item yang di-pin selalu tampil di urutan teratas daftar.
-- [ ] **F6 — Mock History (Riwayat Lokasi)**:
+- [x] **F6 — Mock History (Riwayat Lokasi)**:
   - Setiap lokasi yang diaktifkan otomatis tercatat di riwayat lengkap dengan waktu terakhir digunakan (*timestamp*).
   - Mendukung pencarian di riwayat, tombol cepat untuk menyematkan (*Pin*) riwayat menjadi favorit, hapus per item, dan bersihkan seluruh riwayat.
   - *Acceptance criteria*: Aktivasi mock mencatat entri riwayat tanpa duplikasi beruntun (memperbarui timestamp jika koordinat sama), dan dapat dipanggil ulang dalam 1 tap.
-- [ ] **F7 — Modern Material 3 UI & Experience**:
+- [x] **F7 — Modern Material 3 UI & Experience**:
   - Antarmuka bersih mengikuti *Material Design 3* (dukungan Light & Dark Mode, Dynamic Color Android 12+, tipografi jelas, *haptic feedback* saat Start/Stop mock).
   - Navigasi sederhana (Peta Utama + Bottom Sheet / Bottom Navigation untuk **Map**, **Pinned**, dan **History**).
 
