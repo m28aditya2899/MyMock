@@ -79,6 +79,7 @@ fun MyMockRoot(
     val lifecycleOwner = LocalLifecycleOwner.current
 
     val mapState by viewModel.mapState.collectAsStateWithLifecycle()
+    val mapStyle by viewModel.mapStyle.collectAsStateWithLifecycle()
     val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val mockSession by viewModel.mockSession.collectAsStateWithLifecycle()
     val envStatus by viewModel.envStatus.collectAsStateWithLifecycle()
@@ -184,9 +185,11 @@ fun MyMockRoot(
             // Pertahankan peta tetap aktif di latar agar kembali ke tab Peta langsung mulus tanpa blink
             MapScreen(
                 mapState = mapState,
+                mapStyle = mapStyle,
                 mockSession = mockSession,
                 isEnvironmentReady = envStatus.isReady,
                 onMapCenterChanged = viewModel::onMapCenterChanged,
+                onSelectMapStyle = viewModel::selectMapStyle,
                 onSearchQueryChange = viewModel::onSearchQueryChange,
                 onClearSearch = viewModel::clearSearch,
                 onSelectSearchResult = viewModel::selectSearchResult,

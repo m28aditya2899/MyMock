@@ -8,6 +8,7 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan
 
 ### Added
 - Fitur **Periksa Pembaruan (Check Update)** otomatis saat buka aplikasi dan manual lewat tab baru **Pengaturan** berbasis GitHub Releases API (`UpdateChecker`, `AppVersionComparator` + unit test, `UpdateDialog`, dan `SettingsScreen`).
+- Dukungan **3 Gaya Peta HD Gratis Tanpa API Key** dengan tombol pemilih layer mengambang & penyimpanan preferensi otomatis (`DataStore`): **Gelap Modern** (*CartoDB Dark Matter `@2x`*), **Terang Modern** (*CartoDB Voyager `@2x`*), dan **Satelit** (*Esri World Imagery*).
 
 ### Changed
 - Pembaruan desain antarmuka ke tema **Modern Dark Slate** rendah silau (kartu ber-border halus, filter redup ringan pada peta OpenStreetMap, penanda titik presisi, dan ikon aplikasi selaras).

@@ -7,8 +7,10 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.mymock.app.domain.model.GeoPointModel
+import com.mymock.app.domain.model.MapStyle
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -28,6 +30,7 @@ class PreferencesStore @Inject constructor(
         val LAST_LNG = doublePreferencesKey("last_lng")
         val ACCURACY_METERS = floatPreferencesKey("accuracy_meters")
         val UPDATE_INTERVAL_MS = longPreferencesKey("update_interval_ms")
+        val MAP_STYLE = stringPreferencesKey("map_style")
     }
 
     val lastPoint: Flow<GeoPointModel> = context.myMockDataStore.data.map { prefs ->
@@ -45,10 +48,20 @@ class PreferencesStore @Inject constructor(
         prefs[Keys.UPDATE_INTERVAL_MS] ?: 1000L
     }
 
+    val mapStyle: Flow<MapStyle> = context.myMockDataStore.data.map { prefs ->
+        MapStyle.fromId(prefs[Keys.MAP_STYLE])
+    }
+
     suspend fun saveLastPoint(latitude: Double, longitude: Double) {
         context.myMockDataStore.edit { prefs ->
             prefs[Keys.LAST_LAT] = latitude
             prefs[Keys.LAST_LNG] = longitude
+        }
+    }
+
+    suspend fun saveMapStyle(style: MapStyle) {
+        context.myMockDataStore.edit { prefs ->
+            prefs[Keys.MAP_STYLE] = style.id
         }
     }
 

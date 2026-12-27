@@ -8,6 +8,7 @@ import com.mymock.app.data.local.SavedLocationDao
 import com.mymock.app.data.local.SavedLocationEntity
 import com.mymock.app.data.remote.NominatimGeocoder
 import com.mymock.app.domain.model.GeoPointModel
+import com.mymock.app.domain.model.MapStyle
 import com.mymock.app.domain.model.MockHistoryItem
 import com.mymock.app.domain.model.SavedLocation
 import com.mymock.app.domain.model.SearchResult
@@ -25,6 +26,11 @@ class LocationRepository @Inject constructor(
     private val geocoder: NominatimGeocoder
 ) {
     val lastPoint: Flow<GeoPointModel> = preferencesStore.lastPoint
+    val mapStyle: Flow<MapStyle> = preferencesStore.mapStyle
+
+    suspend fun saveMapStyle(style: MapStyle) {
+        preferencesStore.saveMapStyle(style)
+    }
 
     fun observeSavedLocations(query: String): Flow<List<SavedLocation>> =
         savedLocationDao.observeLocations(query.trim()).map { list ->

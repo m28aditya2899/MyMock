@@ -12,6 +12,7 @@ import com.mymock.app.data.remote.UpdateCheckResult
 import com.mymock.app.data.remote.UpdateChecker
 import com.mymock.app.data.repository.LocationRepository
 import com.mymock.app.domain.model.GeoPointModel
+import com.mymock.app.domain.model.MapStyle
 import com.mymock.app.domain.model.MockEnvironmentStatus
 import com.mymock.app.domain.model.MockHistoryItem
 import com.mymock.app.domain.model.MockSessionState
@@ -100,6 +101,9 @@ class MainViewModel @Inject constructor(
         .flatMapLatest { repository.observeSavedLocations(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    val mapStyle: StateFlow<MapStyle> = repository.mapStyle
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), MapStyle.DARK_MODERN)
+
     val historyItems: StateFlow<List<MockHistoryItem>> = _historyFilter
         .debounce(150)
         .flatMapLatest { repository.observeHistory(it) }
@@ -171,6 +175,12 @@ class MainViewModel @Inject constructor(
 
     fun dismissUpdateDialog() {
         _updateState.update { it.copy(showDialog = false) }
+    }
+
+    fun selectMapStyle(style: MapStyle) {
+        viewModelScope.launch {
+            repository.saveMapStyle(style)
+        }
     }
 
     fun refreshEnvironmentStatus() {

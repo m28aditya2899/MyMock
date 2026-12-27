@@ -17,13 +17,13 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.mymock.app.domain.model.MapStyle
 import com.mymock.app.ui.MapCameraCommand
 import kotlinx.coroutines.delay
 import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.events.MapListener
 import org.osmdroid.events.ScrollEvent
 import org.osmdroid.events.ZoomEvent
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
@@ -31,11 +31,12 @@ import org.osmdroid.views.overlay.MapEventsOverlay
 
 /**
  * Abstraksi penyedia peta (ADR-004).
- * Menggunakan OpenStreetMap (OSMDroid) dengan warna dasar gelap & pre-centering
- * agar tidak terjadi kilatan putih/blink saat pertama kali dibuka.
+ * Mendukung 3 gaya peta HD gratis tanpa API key (Gelap Modern, Terang Modern, Satelit)
+ * dengan pre-centering & latar gelap agar bebas kilatan putih.
  */
 @Composable
 fun MyMockMapView(
+    mapStyle: MapStyle,
     initialLatitude: Double,
     initialLongitude: Double,
     cameraCommand: MapCameraCommand?,
@@ -49,31 +50,35 @@ fun MyMockMapView(
     val latestOnMapReady by rememberUpdatedState(onMapReady)
     var hasNotifiedReady by remember { mutableStateOf(false) }
 
+    val softLightFilter = remember {
+        ColorMatrixColorFilter(
+            ColorMatrix(
+                floatArrayOf(
+                    0.92f, 0f, 0f, 0f, -4f,
+                    0f, 0.93f, 0f, 0f, -3f,
+                    0f, 0f, 0.95f, 0f, 0f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+        )
+    }
+
     val mapView = remember {
         MapView(context).apply {
             setBackgroundColor(Color.parseColor("#0E131B"))
-            setTileSource(TileSourceFactory.MAPNIK)
+            isTilesScaledToDpi = true
+            setTileSource(MapTileSources.forStyle(mapStyle))
             setMultiTouchControls(true)
             zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
             minZoomLevel = 3.0
             maxZoomLevel = 20.0
 
-            // Samakan warna grid loading tile dengan Dark Slate agar bebas blink terang
             overlayManager.tilesOverlay.loadingBackgroundColor = Color.parseColor("#151C26")
             overlayManager.tilesOverlay.loadingLineColor = Color.parseColor("#232E3F")
-
-            // Redupkan sedikit kecerahan tile peta agar nyaman di mata tanpa merusak keterbacaan jalan
-            val softDimMatrix = ColorMatrix(
-                floatArrayOf(
-                    0.82f, 0f, 0f, 0f, -8f,
-                    0f, 0.84f, 0f, 0f, -6f,
-                    0f, 0f, 0.88f, 0f, -2f,
-                    0f, 0f, 0f, 1f, 0f
-                )
+            overlayManager.tilesOverlay.setColorFilter(
+                if (mapStyle == MapStyle.LIGHT_MODERN) softLightFilter else null
             )
-            overlayManager.tilesOverlay.setColorFilter(ColorMatrixColorFilter(softDimMatrix))
 
-            // Langsung posisikan kamera ke titik awal sebelum frame pertama dirender
             controller.setZoom(15.5)
             controller.setCenter(GeoPoint(initialLatitude, initialLongitude))
 
@@ -111,9 +116,16 @@ fun MyMockMapView(
         }
     }
 
+    LaunchedEffect(mapStyle) {
+        mapView.setTileSource(MapTileSources.forStyle(mapStyle))
+        mapView.overlayManager.tilesOverlay.setColorFilter(
+            if (mapStyle == MapStyle.LIGHT_MODERN) softLightFilter else null
+        )
+        mapView.invalidate()
+    }
+
     LaunchedEffect(mapView) {
         if (!hasNotifiedReady) {
-            // Beri jeda singkat agar layout awal & tile pertama mulai tergambar mulus sebelum fade-out
             delay(550)
             hasNotifiedReady = true
             latestOnMapReady()

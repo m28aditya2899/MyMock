@@ -56,3 +56,14 @@ data class MockEnvironmentStatus(
     val isReady: Boolean
         get() = hasLocationPermission && hasNotificationPermission && isMockLocationAppSelected
 }
+
+enum class MapStyle(val id: String, val label: String) {
+    DARK_MODERN("dark_modern", "Gelap"),
+    LIGHT_MODERN("light_modern", "Terang"),
+    SATELLITE("satellite", "Satelit");
+
+    companion object {
+        fun fromId(id: String?): MapStyle =
+            entries.firstOrNull { it.id == id } ?: DARK_MODERN
+    }
+}
