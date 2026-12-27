@@ -6,18 +6,22 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-27
+
 ### Added
-- Fitur **Periksa Pembaruan (Check Update)** otomatis saat buka aplikasi dan manual lewat tab baru **Pengaturan** berbasis GitHub Releases API (`UpdateChecker`, `AppVersionComparator` + unit test, `UpdateDialog`, dan `SettingsScreen`).
+- Rilis publik perdana **MyMock v1.0.0** (`versionCode = 10000`) untuk distribusi APK melalui **GitHub Releases**.
+- Workflow otomatisasi rilis publik (`.github/workflows/release.yml`) untuk build Release APK, checksum SHA-256, dan publikasi GitHub Release otomatis pada setiap tag `v*`.
+- Fitur **Periksa Pembaruan (Check Update)** otomatis saat buka aplikasi dan manual lewat tab **Pengaturan** berbasis GitHub Releases API (`UpdateChecker`, `AppVersionComparator` + unit test, `UpdateDialog`, dan `SettingsScreen`).
 - Upgrade mesin peta ke **MapLibre Android SDK (Vector)** + **OpenFreeMap Liberty** (100% gratis tanpa API key) dengan tombol cepat 1 ketukan **2D | 3D** (peta vektor modern 2D + gedung 3D timbul lengkap dengan nama jalan tajam dan rotasi 360°).
 - Indikator status aktif langsung pada daftar **Tersimpan** dan **Riwayat**: highlight kartu hijau zamrud, lencana **`● Aktif`**, dan tombol **Play ↔ Stop** langsung di tempat.
 
 ### Changed
-- Pembaruan desain antarmuka ke tema **Modern Dark Slate** rendah silau (kartu ber-border halus, filter redup ringan pada peta OpenStreetMap, penanda titik presisi, dan ikon aplikasi selaras).
-- Penyempurnaan seluruh teks UI dan notifikasi menjadi **Bahasa Indonesia resmi yang ramah awam** (menggantikan istilah teknis seperti *Mock/Setup/Pin*).
+- Pembaruan desain antarmuka ke tema **Modern Dark Slate** rendah silau (kartu ber-border halus, penanda titik presisi, dan ikon aplikasi selaras).
+- Penyempurnaan seluruh teks UI dan notifikasi menjadi **Bahasa Indonesia resmi yang ramah awam**.
 
 ### Fixed
-- Menghilangkan *blink*/kilatan saat peta pertama kali dibuka maupun saat berpindah tab melalui tema window gelap (`#0E131B`), *pre-centering* kamera peta, warna latar tile gelap, persistensi tab Peta, dan animasi transisi *radar pulse* + *fade-out*.
-- Menghilangkan latar peta yang sempat terlihat sekilas saat berpindah antar tab **Tersimpan ↔ Riwayat** dengan kontainer gelap solid dan `AnimatedContent` geser-halus.
+- Menghilangkan *blink*/kilatan saat peta pertama kali dibuka maupun saat berpindah tab melalui tema window gelap (`#0E131B`), *pre-centering* kamera peta, persistensi tab Peta, dan animasi transisi *radar pulse* + *fade-out*.
+- Menghilangkan latar peta yang sempat terlihat sekilas saat berpindah antar tab **Tersimpan ↔ Riwayat ↔ Pengaturan** dengan kontainer gelap solid dan `AnimatedContent` geser-halus.
 - Menyembunyikan status bar atas Android secara dinamis khusus di tab **Peta** (*fullscreen*), dan menampilkannya kembali pada tab **Tersimpan**, **Riwayat**, dan **Pengaturan** dengan `statusBarsPadding()`.
 
 ## [0.9.0] - 2026-12-27

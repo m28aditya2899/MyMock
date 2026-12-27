@@ -1,0 +1,72 @@
+name: Release APK to GitHub Releases
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Decode Release Keystore (if configured in repository secrets)
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > mymock-release.jks
+          echo "KEYSTORE_PATH=mymock-release.jks" >> "$GITHUB_ENV"
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest
+
+      - name: Build Release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease
+
+      - name: Package Release Artifact & Checksum
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          APK_SOURCE="app/build/outputs/apk/release/app-release.apk"
+          APK_OUT="MyMock-${TAG}.apk"
+          cp "$APK_SOURCE" "$APK_OUT"
+          sha256sum "$APK_OUT" > "${APK_OUT}.sha256"
+          ls -lh "$APK_OUT" "${APK_OUT}.sha256"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "MyMock ${{ github.ref_name }}"
+          generate_release_notes: true
+          body: |
+            ## MyMock ${{ github.ref_name }}
+
+            Aplikasi Android pengaturan titik lokasi GPS **tanpa akses root** dengan peta vektor modern **2D & 3D** (*OpenFreeMap / MapLibre*), pencarian alamat & koordinat cepat, daftar lokasi tersimpan (*pin*), riwayat lokal, dan pemeriksa pembaruan otomatis.
+
+            ### Cara Pemasangan
+            1. Unduh file **`MyMock-${{ github.ref_name }}.apk`** di bawah ini.
+            2. Pasang di perangkat Android Anda (Android 8.0 ke atas).
+            3. Buka aplikasi dan ikuti **Panduan Pengaturan Awal** (3 langkah tanpa root).
+          files: |
+            MyMock-${{ github.ref_name }}.apk
+            MyMock-${{ github.ref_name }}.apk.sha256

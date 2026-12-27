@@ -4,18 +4,19 @@ Aplikasi Android native untuk simulasi lokasi GPS (**Mock Location / Fake GPS**)
 
 ## Status Proyek
 
-- **Fase Saat Ini**: Beta MVP (`v0.9.0` / `versionCode = 900`) — Debug APK & unit test terverifikasi
+- **Rilis Publik Terbaru**: `v1.0.0` (`versionCode = 10000`) — [Unduh APK di GitHub Releases](https://github.com/m28aditya2899/MyMock/releases/latest)
 - **Application ID**: `com.mymock.app`
+- **Minimum Android**: Android 8.0 (API 26) — Target Android 15 (API 35)
 - **Stack**: Native Android — Kotlin, Jetpack Compose, Material 3, Hilt, Room, MapLibre Vector SDK + OpenFreeMap (2D/3D) + Nominatim, Foreground Service
 
-## Fitur Utama (MVP v1.0)
+## Fitur Utama (v1.0.0)
 
-- **Tanpa Akses Root**: Menggunakan API resmi Android (*Developer Options → Select mock location app*).
-- **Setup Wizard Ramah Pengguna**: Deteksi otomatis izin & *Developer Options* disertai panduan langkah demi langkah.
-- **Peta Interaktif & Pin**: Geser/ketuk peta untuk menentukan titik koordinat secara akurat dengan tombol Start/Stop satu sentuhan.
-- **Search Cepat**: Cari nama tempat/alamat maupun input langsung koordinat (`latitude, longitude`).
-- **Pin Favorit & Riwayat**: Simpan lokasi yang sering dipakai, sematkan (*Pin to Top*), cari dalam daftar tersimpan, dan aktifkan ulang dari *History* dalam 1 tap.
-- **UI Mudah Dikustomisasi**: Token tema terpusat di `app/src/main/java/com/mymock/app/ui/theme/Theme.kt` dan layar modular di `ui/screens/` & `ui/components/`.
+- **Tanpa Akses Root**: Menggunakan API resmi Android (*Opsi Pengembang → Pilih aplikasi lokasi palsu*).
+- **Panduan Pengaturan Awal**: Deteksi otomatis izin lokasi, notifikasi, dan Opsi Pengembang dengan panduan langkah demi langkah berbahasa Indonesia ramah awam.
+- **Peta Vektor Modern 2D & 3D**: Berbasis *MapLibre + OpenFreeMap Liberty* (100% gratis tanpa API key), lengkap dengan tombol cepat **`2D | 3D`**, gedung 3D timbul, dan nama jalan tajam.
+- **Pencarian Cepat**: Cari nama tempat/alamat maupun ketik koordinat langsung (`latitude, longitude`).
+- **Tersimpan & Riwayat Aktif**: Simpan lokasi favorit (*pin*), ubah nama, cari daftar tersimpan, serta lihat indikator **`● Aktif`** dan tombol **Play ↔ Stop** langsung di tempat.
+- **Periksa Pembaruan Otomatis**: Terhubung langsung ke **GitHub Releases** untuk memberi tahu pengguna saat versi baru tersedia.
 
 ## Build Lokal
 
