@@ -6,6 +6,9 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan
 
 ## [Unreleased]
 
+### Changed
+- Finalisasi dan persetujuan [PRD.md](./PRD.md): Map SDK gratis (MapLibre / OpenStreetMap), Application ID netral `com.mymock.app`, dan distribusi awal APK via GitHub Releases.
+
 ### Planned (MVP v1.0.0)
 - Inisialisasi proyek Native Android (Kotlin + Jetpack Compose + Material 3).
 - Non-Root Mock Location Engine (`LocationManager` + `FusedLocationProviderClient` + `ForegroundService`).

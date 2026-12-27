@@ -1,8 +1,9 @@
 # Product Requirements Document (PRD)
 
 **Project**: MyMock — Non-Root Android Mock Location App
+**Application ID**: `com.mymock.app`
 **Version**: 1.0.0
-**Status**: Draft (Menunggu Review)
+**Status**: Approved
 **Created**: 2026-12-27
 **Last Updated**: 2026-12-27
 **Repository**: https://github.com/m28aditya2899/MyMock.git
@@ -116,17 +117,18 @@
 | Architecture | Clean Architecture + MVVM (UDF + `StateFlow`) | Pemisahan jelas antara UI, Domain (Use Cases), dan Data/Service agar mudah diuji |
 | Dependency Injection | Hilt (Dagger Hilt) | Standar industri Android untuk manajemen lifecycle dependency (Service, ViewModel, DB) |
 | Local Database | Room (SQLite) + Jetpack DataStore | Penyimpanan offline-first yang cepat untuk Pinned/History & preferensi pengguna |
-| Map & Geocoding | MapLibre / OpenStreetMap + Nominatim / Android Geocoder (abstraksi `MapProvider`) | Gratis tanpa kewajiban kartu kredit/billing API key di MVP; tetap modular bila ingin beralih ke Google Maps SDK |
+| Map & Geocoding | MapLibre / OpenStreetMap + Nominatim / Android Geocoder (abstraksi `MapProvider`) | 100% gratis tanpa API key berbayar/billing; tetap modular melalui abstraksi `MapProvider` |
 | Mock Engine | `LocationManager` + `FusedLocationProviderClient` + `ForegroundService` | Kompatibel luas lintas perangkat non-root dan tahan terhadap background killer Android |
 | Async & Concurrency | Kotlin Coroutines + Flow | Manajemen thread aman untuk loop injeksi lokasi & query database reaktif |
 | Testing & Quality | JUnit 5, MockK, Compose UI Test, Android Lint | Menjamin reliabilitas logika koordinat, mock engine, dan alur UI |
-| Version Control | Git + GitHub (`MyMock`) | Semantic Versioning, Conventional Commits, dan histori rilis terstruktur |
+| Version Control & Distribution | Git + GitHub (`MyMock`) + GitHub Releases (APK) | Semantic Versioning, Conventional Commits, dan distribusi APK langsung via GitHub Releases |
 
 ### Architecture Decisions (ADRs)
 - **ADR-001 — Non-Root Official Mock API**: Menggunakan mekanisme resmi Android *Developer Options → Select mock location app* demi keamanan perangkat pengguna, kompatibilitas luas, dan kepatuhan standar Android.
 - **ADR-002 — Offline-First Local Storage (Room)**: Seluruh data lokasi tersemat dan riwayat disimpan lokal di perangkat (tanpa server backend di MVP) untuk kecepatan instan dan menjaga privasi penuh pengguna.
 - **ADR-003 — Foreground Service untuk Mock Session**: Loop pembaruan koordinat dijalankan dalam `ForegroundService` tipe `location` agar OS Android tidak mematikan simulasi saat pengguna berpindah ke aplikasi lain.
-- **ADR-004 — Abstraksi Map & Geocoding Provider**: Antarmuka peta dan pencarian alamat dibungkus di balik lapisan abstraksi sehingga default gratis (OpenStreetMap/MapLibre) dapat ditukar ke Google Maps SDK kapan saja tanpa mengubah lapisan domain.
+- **ADR-004 — Map & Geocoding Gratis (OpenStreetMap / MapLibre)**: Menggunakan MapLibre / OpenStreetMap + Nominatim / Android Geocoder agar 100% gratis tanpa kartu kredit/billing, dengan abstraksi `MapProvider` agar tetap modular.
+- **ADR-005 — Identitas Paket Netral & Distribusi GitHub Releases**: Menggunakan Application ID `com.mymock.app` (netral tanpa mencantumkan username pribadi) dan mendistribusikan rilis awal sebagai APK melalui **GitHub Releases**.
 
 ---
 
@@ -209,11 +211,11 @@ MockSessionState (In-Memory StateFlow + DataStore Preferences)
 
 ---
 
-## 11. Open Questions
+## 11. Open Questions (Resolved)
 
-- [ ] **Pilihan Map SDK untuk MVP**: Apakah setuju menggunakan **MapLibre / OpenStreetMap** (gratis penuh tanpa API key berbayar) sebagai default MVP, atau lebih memilih **Google Maps SDK** (memerlukan API Key & akun billing Google Cloud)?
-- [ ] **Application ID / Package Name**: Apakah `com.m28aditya.mymock` sudah sesuai untuk identitas paket Android?
-- [ ] **Target Distribusi Rilis**: Apakah target utama rilis awal berupa APK via **GitHub Releases** (sideload/internal) atau sekaligus disiapkan untuk **Google Play Store**?
+- [x] **Pilihan Map SDK untuk MVP**: **Diputuskan** — Menggunakan **MapLibre / OpenStreetMap** + Nominatim / Android Geocoder (100% gratis tanpa API key berbayar).
+- [x] **Application ID / Package Name**: **Diputuskan** — Menggunakan `com.mymock.app` (nama netral **MyMock**, tanpa mencantumkan username pribadi).
+- [x] **Target Distribusi Rilis**: **Diputuskan** — Rilis awal didistribusikan dalam bentuk APK melalui **GitHub Releases**.
 
 ---
 
@@ -221,5 +223,5 @@ MockSessionState (In-Memory StateFlow + DataStore Preferences)
 
 | Stakeholder | Role | Status |
 |---|---|---|
-| `m28aditya2899` | Product Owner | ⏳ Pending Review |
-| Engineering / AI Agent | Technical Architect | ✅ Draft Ready |
+| Product Owner | Product | ✅ Approved |
+| Engineering / AI Agent | Technical Architect | ✅ Approved |
