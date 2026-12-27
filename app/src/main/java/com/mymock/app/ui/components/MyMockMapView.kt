@@ -1,8 +1,5 @@
 package com.mymock.app.ui.components
 
-import android.graphics.Color
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -20,19 +17,20 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.mymock.app.domain.model.MapStyle
 import com.mymock.app.ui.MapCameraCommand
 import kotlinx.coroutines.delay
-import org.osmdroid.events.MapEventsReceiver
-import org.osmdroid.events.MapListener
-import org.osmdroid.events.ScrollEvent
-import org.osmdroid.events.ZoomEvent
-import org.osmdroid.util.GeoPoint
-import org.osmdroid.views.CustomZoomButtonsController
-import org.osmdroid.views.MapView
-import org.osmdroid.views.overlay.MapEventsOverlay
+import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
+
+private const val OPENFREEMAP_LIBERTY_STYLE = "https://tiles.openfreemap.org/styles/liberty"
 
 /**
- * Abstraksi penyedia peta (ADR-004).
- * Mendukung 3 gaya peta gratis tanpa API key & tanpa watermark (Esri ArcGIS):
- * Gelap Modern, Terang Modern, dan Satelit HD.
+ * Abstraksi penyedia peta berbasis MapLibre Vector SDK + OpenFreeMap Liberty (100% gratis, tanpa API key).
+ * - MODE_2D : Peta vektor modern datar (tilt 0°) dengan nama jalan & warna kontemporer.
+ * - MODE_3D : Peta vektor 3D (tilt 52°) dengan gedung 3D timbul + nama jalan tajam & rotasi 360°.
  */
 @Composable
 fun MyMockMapView(
@@ -48,131 +46,149 @@ fun MyMockMapView(
     val lifecycleOwner = LocalLifecycleOwner.current
     val latestOnCenterChanged by rememberUpdatedState(onCenterChanged)
     val latestOnMapReady by rememberUpdatedState(onMapReady)
+    val latestMapStyle by rememberUpdatedState(mapStyle)
+
+    var mapLibreMap by remember { mutableStateOf<MapLibreMap?>(null) }
     var hasNotifiedReady by remember { mutableStateOf(false) }
 
-    // Matriks True Dark Mode (invert + hue-rotate 180° + dark slate tone)
-    // Menjaga air tetap biru tua & taman tetap hijau gelap sementara latar jalan jadi Dark Slate nyaman di mata.
-    val darkSlateMapFilter = remember {
-        ColorMatrixColorFilter(
-            ColorMatrix(
-                floatArrayOf(
-                    0.50f, -1.25f, -0.12f, 0f, 236f,
-                    -0.37f, -0.37f, -0.12f, 0f, 240f,
-                    -0.37f, -1.25f, 0.75f, 0f, 248f,
-                    0f, 0f, 0f, 1f, 0f
-                )
-            )
-        )
-    }
-
-    val softLightFilter = remember {
-        ColorMatrixColorFilter(
-            ColorMatrix(
-                floatArrayOf(
-                    0.91f, 0f, 0f, 0f, -5f,
-                    0f, 0.92f, 0f, 0f, -4f,
-                    0f, 0f, 0.94f, 0f, -1f,
-                    0f, 0f, 0f, 1f, 0f
-                )
-            )
-        )
-    }
-
-    fun filterForStyle(style: MapStyle): ColorMatrixColorFilter? = when (style) {
-        MapStyle.DARK_MODERN -> darkSlateMapFilter
-        MapStyle.LIGHT_MODERN -> softLightFilter
-        MapStyle.SATELLITE -> null
-    }
-
     val mapView = remember {
-        MapView(context).apply {
-            setBackgroundColor(Color.parseColor("#0E131B"))
-            isTilesScaledToDpi = true
-            setTileSource(MapTileSources.forStyle(mapStyle))
-            setMultiTouchControls(true)
-            zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
-            minZoomLevel = 3.0
-            maxZoomLevel = 19.5
-
-            overlayManager.tilesOverlay.loadingBackgroundColor = Color.parseColor("#151C26")
-            overlayManager.tilesOverlay.loadingLineColor = Color.parseColor("#232E3F")
-            overlayManager.tilesOverlay.setColorFilter(filterForStyle(mapStyle))
-
-            controller.setZoom(15.5)
-            controller.setCenter(GeoPoint(initialLatitude, initialLongitude))
-
-            overlays.add(
-                MapEventsOverlay(
-                    object : MapEventsReceiver {
-                        override fun singleTapConfirmedHelper(p: GeoPoint?): Boolean {
-                            if (p != null) {
-                                controller.animateTo(p)
-                                latestOnCenterChanged(p.latitude, p.longitude)
-                            }
-                            return true
-                        }
-
-                        override fun longPressHelper(p: GeoPoint?): Boolean = false
-                    }
-                )
+        val options = MapLibreMapOptions.createFromAttributes(context)
+            .textureMode(true)
+            .compassEnabled(false)
+            .logoEnabled(false)
+            .attributionEnabled(false)
+            .camera(
+                CameraPosition.Builder()
+                    .target(LatLng(initialLatitude, initialLongitude))
+                    .zoom(if (mapStyle == MapStyle.MODE_3D) 16.5 else 15.5)
+                    .tilt(if (mapStyle == MapStyle.MODE_3D) 52.0 else 0.0)
+                    .bearing(0.0)
+                    .build()
             )
 
-            addMapListener(
-                object : MapListener {
-                    override fun onScroll(event: ScrollEvent?): Boolean {
-                        val center = mapCenter
-                        latestOnCenterChanged(center.latitude, center.longitude)
-                        return false
-                    }
+        MapView(context, options).apply {
+            onCreate(null)
+            getMapAsync { map ->
+                mapLibreMap = map
+                map.setMinZoomPreference(2.5)
+                map.setMaxZoomPreference(20.0)
+                map.uiSettings.apply {
+                    isRotateGesturesEnabled = true
+                    isTiltGesturesEnabled = true
+                    isCompassEnabled = false
+                    isLogoEnabled = false
+                    isAttributionEnabled = false
+                }
 
-                    override fun onZoom(event: ZoomEvent?): Boolean {
-                        val center = mapCenter
-                        latestOnCenterChanged(center.latitude, center.longitude)
-                        return false
+                map.addOnCameraMoveListener {
+                    val target = map.cameraPosition.target
+                    if (target != null) {
+                        latestOnCenterChanged(target.latitude, target.longitude)
                     }
                 }
-            )
+
+                map.addOnCameraIdleListener {
+                    val target = map.cameraPosition.target
+                    if (target != null) {
+                        latestOnCenterChanged(target.latitude, target.longitude)
+                    }
+                }
+
+                map.addOnMapClickListener { latLng ->
+                    val current = map.cameraPosition
+                    val nextCam = CameraPosition.Builder(current)
+                        .target(latLng)
+                        .build()
+                    map.animateCamera(CameraUpdateFactory.newCameraPosition(nextCam), 350)
+                    latestOnCenterChanged(latLng.latitude, latLng.longitude)
+                    true
+                }
+
+                map.setStyle(Style.Builder().fromUri(OPENFREEMAP_LIBERTY_STYLE)) {
+                    val targetTilt = if (latestMapStyle == MapStyle.MODE_3D) 52.0 else 0.0
+                    val targetZoom = if (latestMapStyle == MapStyle.MODE_3D) 16.5 else 15.5
+                    map.moveCamera(
+                        CameraUpdateFactory.newCameraPosition(
+                            CameraPosition.Builder()
+                                .target(LatLng(initialLatitude, initialLongitude))
+                                .zoom(targetZoom)
+                                .tilt(targetTilt)
+                                .bearing(0.0)
+                                .build()
+                        )
+                    )
+                    if (!hasNotifiedReady) {
+                        hasNotifiedReady = true
+                        latestOnMapReady()
+                    }
+                }
+            }
         }
     }
 
-    LaunchedEffect(mapStyle) {
-        mapView.setTileSource(MapTileSources.forStyle(mapStyle))
-        mapView.overlayManager.tilesOverlay.setColorFilter(filterForStyle(mapStyle))
-        mapView.invalidate()
-    }
-
+    // Fallback safety jika style lambat termuat karena jaringan lambat
     LaunchedEffect(mapView) {
+        delay(2200)
         if (!hasNotifiedReady) {
-            delay(550)
             hasNotifiedReady = true
             latestOnMapReady()
         }
     }
 
-    LaunchedEffect(cameraCommand?.nonce) {
-        if (cameraCommand != null) {
-            val target = GeoPoint(cameraCommand.latitude, cameraCommand.longitude)
-            mapView.controller.setZoom(cameraCommand.zoom)
-            if (!hasNotifiedReady) {
-                mapView.controller.setCenter(target)
-            } else {
-                mapView.controller.animateTo(target)
-            }
+    // Animasi halus saat berganti antara mode 2D dan 3D
+    LaunchedEffect(mapStyle, mapLibreMap) {
+        val map = mapLibreMap ?: return@LaunchedEffect
+        val current = map.cameraPosition
+        val targetTilt = if (mapStyle == MapStyle.MODE_3D) 52.0 else 0.0
+        val targetZoom = if (mapStyle == MapStyle.MODE_3D) {
+            maxOf(current.zoom, 16.5)
+        } else {
+            current.zoom
+        }
+        val targetBearing = if (mapStyle == MapStyle.MODE_2D) 0.0 else current.bearing
+
+        val updatedCamera = CameraPosition.Builder(current)
+            .zoom(targetZoom)
+            .tilt(targetTilt)
+            .bearing(targetBearing)
+            .build()
+        map.animateCamera(CameraUpdateFactory.newCameraPosition(updatedCamera), 550)
+    }
+
+    // Lompat kamera saat user memilih hasil Search / Tersimpan / Riwayat
+    LaunchedEffect(cameraCommand?.nonce, mapLibreMap) {
+        val map = mapLibreMap ?: return@LaunchedEffect
+        val cmd = cameraCommand ?: return@LaunchedEffect
+        val targetTilt = if (latestMapStyle == MapStyle.MODE_3D) 52.0 else 0.0
+        val targetZoom = if (latestMapStyle == MapStyle.MODE_3D) maxOf(cmd.zoom, 16.5) else cmd.zoom
+        val pos = CameraPosition.Builder()
+            .target(LatLng(cmd.latitude, cmd.longitude))
+            .zoom(targetZoom)
+            .tilt(targetTilt)
+            .build()
+        if (!hasNotifiedReady) {
+            map.moveCamera(CameraUpdateFactory.newCameraPosition(pos))
+        } else {
+            map.animateCamera(CameraUpdateFactory.newCameraPosition(pos), 500)
         }
     }
 
     DisposableEffect(lifecycleOwner, mapView) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
+                Lifecycle.Event.ON_START -> mapView.onStart()
                 Lifecycle.Event.ON_RESUME -> mapView.onResume()
                 Lifecycle.Event.ON_PAUSE -> mapView.onPause()
+                Lifecycle.Event.ON_STOP -> mapView.onStop()
                 else -> Unit
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            mapView.onDetach()
+            mapView.onPause()
+            mapView.onStop()
+            mapView.onDestroy()
         }
     }
 

@@ -258,7 +258,7 @@ fun SettingsScreen(
                     )
                 }
                 Text(
-                    text = "Aplikasi simulasi lokasi GPS tanpa akses root dengan peta gratis OpenStreetMap, pencarian alamat/koordinat, lokasi tersimpan, dan riwayat lokal.",
+                    text = "Aplikasi pengaturan titik lokasi GPS tanpa akses root dengan peta vektor modern 2D & 3D (OpenFreeMap), pencarian alamat/koordinat, lokasi tersimpan, dan riwayat lokal.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

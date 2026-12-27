@@ -58,12 +58,11 @@ data class MockEnvironmentStatus(
 }
 
 enum class MapStyle(val id: String, val label: String) {
-    DARK_MODERN("dark_modern", "Gelap"),
-    LIGHT_MODERN("light_modern", "Terang"),
-    SATELLITE("satellite", "Satelit");
+    MODE_2D("mode_2d", "2D"),
+    MODE_3D("mode_3d", "3D");
 
     companion object {
         fun fromId(id: String?): MapStyle =
-            entries.firstOrNull { it.id == id } ?: DARK_MODERN
+            entries.firstOrNull { it.id == id } ?: MODE_2D
     }
 }

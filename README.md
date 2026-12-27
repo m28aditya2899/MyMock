@@ -6,7 +6,7 @@ Aplikasi Android native untuk simulasi lokasi GPS (**Mock Location / Fake GPS**)
 
 - **Fase Saat Ini**: Beta MVP (`v0.9.0` / `versionCode = 900`) — Debug APK & unit test terverifikasi
 - **Application ID**: `com.mymock.app`
-- **Stack**: Native Android — Kotlin, Jetpack Compose, Material 3, Hilt, Room, OpenStreetMap (OSMDroid + Nominatim), Foreground Service
+- **Stack**: Native Android — Kotlin, Jetpack Compose, Material 3, Hilt, Room, MapLibre Vector SDK + OpenFreeMap (2D/3D) + Nominatim, Foreground Service
 
 ## Fitur Utama (MVP v1.0)
 

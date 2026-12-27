@@ -102,7 +102,7 @@ class MainViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val mapStyle: StateFlow<MapStyle> = repository.mapStyle
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), MapStyle.DARK_MODERN)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), MapStyle.MODE_2D)
 
     val historyItems: StateFlow<List<MockHistoryItem>> = _historyFilter
         .debounce(150)
