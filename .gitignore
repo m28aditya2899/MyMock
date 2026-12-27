@@ -1,0 +1,55 @@
+# Built application files
+*.apk
+*.aar
+*.ap_
+*.aab
+
+# Files for the ART/Dalvik VM
+*.dex
+
+# Java class files
+*.class
+
+# Generated files
+bin/
+gen/
+out/
+release/
+
+# Gradle files
+.gradle/
+build/
+**/build/
+
+# Local configuration file (SDK path, local secrets)
+local.properties
+
+# Keystore & signing secrets (NEVER commit!)
+*.jks
+*.keystore
+signing.properties
+keystore.properties
+
+# Android Studio / IntelliJ IDEA
+*.iml
+.idea/
+!/.idea/codeStyles/
+.navigation/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Profiling
+*.hprof
+
+# Google Services / API secrets (uncomment if added later)
+# google-services.json
+secrets.properties
+
+# Kotlin / Detekt / Lint reports
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
